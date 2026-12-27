@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Satranç Okulu</title>
+<meta name="claude:search" content="Türkçe satranç uygulaması: altı zorluk seviyesinde bilgisayara karşı oyna, her hamleden sonra koçun açıklamasını oku, ipucu al, hatanı geri alıp yeniden dene. Etkileşimli dersler, bulmacalar ve açılış alıştırmaları var. Çini renklerinde turkuaz ve kobalt bir tahta. Chess trainer, chess tutor, chess.com ya da lichess benzeri.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#173a8c">
+<meta name="apple-mobile-web-app-title" content="Satranç">
+<style>
+@font-face{font-family:"Young Serif";font-weight:400;font-display:swap;src:url(fonts/young-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Young Serif";font-weight:400;font-display:swap;src:url(fonts/young-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--field:light-dark(#1f9aa6,#0c4a58);--cob:light-dark(#173a8c,#0b1c4d);--paper:light-dark(#fff,#10224f);--ink:light-dark(#10204d,#eef4fb);--soft:light-dark(#53618a,#a9b9dc);--line:light-dark(#d5dcec,#2c427d);--tint:light-dark(#e6f4f5,#183169);--red:light-dark(#cf3520,#ff7a5f);--link:light-dark(#173a8c,#9fd9e0);--sqL:#f1f5f4;--sqD:#5fb0b8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:26px}h3{font-size:19px}p{margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--cob);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:10px max(3vw,16px)}
+h1{font-size:28px;margin-right:auto}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;white-space:nowrap}
+nav a[aria-current=page]{background:#fff;color:#173a8c}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1240px;margin:auto;padding:18px 16px 32px;justify-items:center}
+#table{width:min(100%,calc(100dvh - 210px),720px);min-width:min(100%,300px)}
+.strip{display:flex;align-items:center;gap:8px;color:#fff;min-height:36px;font-weight:600}
+.strip span:last-child{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}
+.took{display:flex}.took svg{width:20px;height:20px;margin-right:-7px}
+#house{background:var(--cob);padding:12px;border-radius:12px;display:flex;gap:8px;box-shadow:0 10px 0 #0003;
+ background-image:radial-gradient(circle at 8px 8px,#3f73d4 2px,#0000 2.5px),radial-gradient(circle at 16px 16px,#2aa7b0 1.6px,#0000 2px);background-size:16px 16px}
+#bar{width:10px;border-radius:5px;background:#141414;position:relative;overflow:hidden;flex:none}
+#bar i{position:absolute;inset:auto 0 0;background:#fff;transition:height .3s}#bar.flip i{inset:0 0 auto}
+#board{position:relative;flex:1;aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);user-select:none;-webkit-user-select:none;border-radius:4px;overflow:hidden}
+.sq{border:0;padding:0;margin:0;position:relative;background:var(--sqL);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sq.d{background:var(--sqD)}
+.sq svg{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none}
+.sq.mine{touch-action:none}
+.sq.last{background:#f4d9a0}.sq.d.last{background:#d8b260}
+.sq.sel{background:#f3b23c}
+.sq.chk{background:radial-gradient(#e2412e 25%,#e2412e00 75%),var(--sqL)}
+.sq.go::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#173a8c99}
+.sq.go.full::after{inset:4%;background:none;border:5px solid #173a8c99}
+.sq.bad::before,.sq.good::before{content:"";position:absolute;inset:3%;border-radius:50%;border:4px solid #e2412e}
+.sq.good::before{border-color:#173a8c}
+.sq b{position:absolute;font-size:clamp(9px,1.6vw,12px);line-height:1;font-weight:700;color:#173a8c;pointer-events:none}
+.sq b.r{top:4px;left:4px}.sq b.f{bottom:4px;right:4px}
+.sq:focus-visible{outline-offset:-4px;z-index:2}
+.sq .star{inset:22%;width:56%;height:56%;fill:#e2412e;stroke:#fff;stroke-width:1.2}
+#arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#promo{position:absolute;inset:0;background:#0b1c4dcc;display:flex;align-items:center;justify-content:center;gap:2%;z-index:5}
+#promo button{width:20%;aspect-ratio:1;border:0;border-radius:10px;background:#fff}#promo svg{width:100%;height:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600}
+.btn:hover{border-color:currentColor}.btn:disabled{opacity:.5;cursor:default}
+.btn.on{background:var(--cob);color:#fff;border-color:#fff}
+.btn.main{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1a0b08)}
+#panel{width:100%;max-width:720px;background:var(--paper);border-radius:12px;padding:20px;display:grid;gap:18px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft)}.sm{font-size:14px}
+#coach{background:var(--tint);border-radius:10px;padding:16px;display:grid;gap:8px;min-height:124px;align-content:start}
+#coach.oops h3{color:var(--red)}
+#moves{display:grid;grid-template-columns:2.4em 1fr 1fr;max-height:210px;overflow:auto;gap:2px;font-variant-numeric:tabular-nums;align-items:center}
+#moves button{border:0;background:none;text-align:left;padding:5px 8px;border-radius:6px;min-height:34px}
+#moves button:hover{background:var(--tint)}#moves button.cur{background:var(--cob);color:#fff}
+#moves em{font-style:normal;font-weight:700;color:var(--red);margin-left:3px}#moves .cur em{color:#fff}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.pick label{border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;min-height:44px;display:block}
+.pick label:has(:checked){background:var(--cob);color:#fff;border-color:var(--cob)}.pick label:has(:checked) .muted{color:#dbe6ff}
+.pick label:has(:focus-visible){outline:3px solid var(--red)}.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick small{display:block;font-size:13px;line-height:1.35}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.tog input{width:20px;height:20px;accent-color:#cf3520;flex:none}
+.list{display:grid}.list button{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 4px;min-height:52px}
+.list button:hover{background:var(--tint)}.list span{flex:1}.list small{display:block;color:var(--soft);font-size:14px}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;padding:3px}.dot.ok{background:var(--red);border-color:var(--red)}.dot path{fill:none;stroke:light-dark(#fff,#10224f);stroke-width:3}
+.dot:not(.ok) path{display:none}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--red)}
+.big{display:flex;gap:24px;flex-wrap:wrap}.big div{font-size:14px;color:var(--soft)}.big strong{display:block;font:400 34px/1.1 "Young Serif",serif;color:var(--ink)}
+#graph{width:100%;height:110px;display:block;cursor:pointer;background:#33406b;border-radius:8px}
+footer{color:#fff;font-size:13px;padding:0 16px 20px;text-align:center}footer a{color:#fff}
+@media(min-width:680px){main{grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr);align-items:start}#table{justify-self:end}#panel{max-width:520px;justify-self:start}}
+@media(max-width:679px){#table{width:min(100%,560px)}h1{font-size:24px}nav{margin-inline:-8px}nav a{padding:10px 9px;font-size:15px}main{padding-top:8px}#house{padding:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wK" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linejoin="miter" d="M22.5 11.63V6M20 8h5"/><path fill="#fff" stroke-linecap="butt" stroke-linejoin="miter" d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path fill="#fff" d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></symbol><symbol id="wQ" viewBox="0 0 45 45"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0m16.5-4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/><path stroke-linecap="butt" d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14z"/><path stroke-linecap="butt" d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path fill="none" d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"/></g></symbol><symbol id="wR" viewBox="0 0 45 45"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3-3v-4h21v4zm-1-22V9h4v2h5V9h5v2h5V9h4v5"/><path d="m34 14-3 3H14l-3-3"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M31 17v12.5H14V17"/><path d="m31 29.5 1.5 2.5h-20l1.5-2.5"/><path fill="none" stroke-linejoin="miter" d="M11 14h23"/></g></symbol><symbol id="wB" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g fill="#fff" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path stroke-linejoin="miter" d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5"/></g></symbol><symbol id="wN" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path fill="#fff" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path fill="#fff" d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><path fill="#000" d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5"/></g></symbol><symbol id="wP" viewBox="0 0 45 45"><path fill="#fff" stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z"/></symbol><symbol id="bK" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linejoin="miter" d="M22.5 11.6V6"/><path fill="#000" stroke-linecap="butt" stroke-linejoin="miter" d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path fill="#000" d="M11.5 37a22.3 22.3 0 0 0 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path stroke-linejoin="miter" d="M20 8h5"/><path stroke="#ececec" d="M32 29.5s8.5-4 6-9.7C34.1 14 25 18 22.5 24.6v2.1-2.1C20 18 9.9 14 7 19.9c-2.5 5.6 4.8 9 4.8 9"/><path stroke="#ececec" d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></symbol><symbol id="bQ" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path stroke-linecap="butt" d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5z"/><path stroke-linecap="butt" d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path fill="none" stroke-linecap="butt" d="M11 38.5a35 35 1 0 0 23 0"/><path fill="none" stroke="#ececec" d="M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0"/></g></symbol><symbol id="bR" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M14 29.5v-13h17v13z"/><path stroke-linecap="butt" d="M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z"/><path fill="none" stroke="#ececec" stroke-linejoin="miter" stroke-width="1" d="M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23"/></g></symbol><symbol id="bB" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g fill="#000" stroke-linecap="butt"><path d="M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path stroke="#ececec" stroke-linejoin="miter" d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5"/></g></symbol><symbol id="bN" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path fill="#000" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path fill="#000" d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-2 2.5-3c1 0 1 3 1 3"/><path fill="#ececec" stroke="#ececec" d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.43-9.75a.5 1.5 30 1 1-.86-.5.5 1.5 30 1 1 .86.5"/><path fill="#ececec" stroke="none" d="m24.55 10.4-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34s-5.79-6.64-9.19-7.16z"/></g></symbol><symbol id="bP" viewBox="0 0 45 45"><path stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M22.5 9a4 4 0 0 0-3.22 6.38 6.48 6.48 0 0 0-.87 10.65c-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47a6.46 6.46 0 0 0-.87-10.65A4.01 4.01 0 0 0 22.5 9z"/></symbol><symbol id="star" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.1.8-5.3 4.8 1.5 7L12 17.6 5.700 21.200l1.500-7L1.900 9.400l7.100-.8z"/></symbol></svg>
+<header><h1>Satranç Okulu</h1><nav aria-label="Bölümler"><a href="#oyna">Oyna</a><a href="#dersler">Dersler</a><a href="#bulmacalar">Bulmacalar</a><a href="#acilislar">Açılışlar</a></nav></header>
+<main>
+<section id="table" aria-label="Satranç tahtası">
+<div class="strip" id="top"></div>
+<div id="house"><div id="bar" role="img"><i></i></div><div id="board"></div></div>
+<div class="tools" id="tools"></div>
+</section>
+<section id="panel" aria-live="polite"></section>
+</main>
+<footer>Taş çizimleri: Colin M.L. Burnett (cburnett seti). İlerlemen yalnız bu tarayıcıda saklanır.</footer>
+
+<script id="engine">
+// Satranç motoru: kurallar + arama. Hem sayfada hem Worker içinde çalışır.
+var Chess = (function () {
+  // Tahta 0x88: kare = sıra*16 + sütun. Taşlar P1 N2 B3 R4 Q5 K6; siyah için +8.
+  const VAL = [0, 100, 320, 330, 500, 900, 20000];
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const CH = ' pnbrqk';
+  const DIR = { 2: [31, 33, 14, 18, -31, -33, -14, -18], 3: [15, 17, -15, -17], 4: [1, -1, 16, -16], 5: [1, -1, 16, -16, 15, 17, -15, -17], 6: [1, -1, 16, -16, 15, 17, -15, -17] };
+  // PeSTO konum tabloları (a8'den h1'e)
+  const MV = [0, 82, 337, 365, 477, 1025, 0], EV = [0, 94, 281, 297, 512, 936, 0], PH = [0, 0, 1, 1, 2, 4, 0];
+  const MG = [0,
+    [0,0,0,0,0,0,0,0,98,134,61,95,68,126,34,-11,-6,7,26,31,65,56,25,-20,-14,13,6,21,23,12,17,-23,-27,-2,-5,12,17,6,10,-25,-26,-4,-4,-10,3,3,33,-12,-35,-1,-20,-23,-15,24,38,-22,0,0,0,0,0,0,0,0],
+    [-167,-89,-34,-49,61,-97,-15,-107,-73,-41,72,36,23,62,7,-17,-47,60,37,65,84,129,73,44,-9,17,19,53,37,69,18,22,-13,4,16,13,28,19,21,-8,-23,-9,12,10,19,17,25,-16,-29,-53,-12,-3,-1,18,-14,-19,-105,-21,-58,-33,-17,-28,-19,-23],
+    [-29,4,-82,-37,-25,-42,7,-8,-26,16,-18,-13,30,59,18,-47,-16,37,43,40,35,50,37,-2,-4,5,19,50,37,37,7,-2,-6,13,13,26,34,12,10,4,0,15,15,15,14,27,18,10,4,15,16,0,7,21,33,1,-33,-3,-14,-21,-13,-12,-39,-21],
+    [32,42,32,51,63,9,31,43,27,32,58,62,80,67,26,44,-5,19,26,36,17,45,61,16,-24,-11,7,26,24,35,-8,-20,-36,-26,-12,-1,9,-7,6,-23,-45,-25,-16,-17,3,0,-5,-33,-44,-16,-20,-9,-1,11,-6,-71,-19,-13,1,17,16,7,-37,-26],
+    [-28,0,29,12,59,44,43,45,-24,-39,-5,1,-16,57,28,54,-13,-17,7,8,29,56,47,57,-27,-27,-16,-16,-1,17,-2,1,-9,-26,-9,-10,-2,-4,3,-3,-14,2,-11,-2,-5,2,14,5,-35,-8,11,2,8,15,-3,1,-1,-18,-9,10,-15,-25,-31,-50],
+    [-65,23,16,-15,-56,-34,2,13,29,-1,-20,-7,-8,-4,-38,-29,-9,24,2,-16,-20,6,22,-22,-17,-20,-12,-27,-30,-25,-14,-36,-49,-1,-27,-39,-46,-44,-33,-51,-14,-14,-22,-46,-44,-30,-15,-27,1,7,-8,-64,-43,-16,9,8,-15,36,12,-54,8,-28,24,14]];
+  const EG = [0,
+    [0,0,0,0,0,0,0,0,178,173,158,134,147,132,165,187,94,100,85,67,56,53,82,84,32,24,13,5,-2,4,17,17,13,9,-3,-7,-7,-8,3,-1,4,7,-6,1,0,-5,-1,-8,13,8,8,10,13,0,2,-7,0,0,0,0,0,0,0,0],
+    [-58,-38,-13,-28,-31,-27,-63,-99,-25,-8,-25,-2,-9,-25,-24,-52,-24,-20,10,9,-1,-9,-19,-41,-17,3,22,22,22,11,8,-18,-18,-6,16,25,16,17,4,-18,-23,-3,-1,15,10,-3,-20,-22,-42,-20,-10,-5,-2,-20,-23,-44,-29,-51,-23,-15,-22,-18,-50,-64],
+    [-14,-21,-11,-8,-7,-9,-17,-24,-8,-4,7,-12,-3,-13,-4,-14,2,-8,0,-1,-2,6,0,4,-3,9,12,9,14,10,3,2,-6,3,13,19,7,10,-3,-9,-12,-3,8,10,13,3,-7,-15,-14,-18,-7,-1,4,-9,-15,-27,-23,-9,-23,-5,-9,-16,-5,-17],
+    [13,10,18,15,12,12,8,5,11,13,13,11,-3,3,8,3,7,7,7,5,4,-3,-5,-3,4,3,13,1,2,1,-1,2,3,5,8,4,-5,-6,-8,-11,-4,0,-5,-1,-7,-12,-8,-16,-6,-6,0,2,-9,-9,-11,-3,-9,2,3,-1,-5,-13,4,-20],
+    [-9,22,22,27,27,19,10,20,-17,20,32,41,58,25,30,0,-20,6,9,49,47,35,19,9,3,22,24,45,57,40,57,36,-18,28,19,47,31,34,39,23,-16,-27,15,6,9,17,10,5,-22,-23,-30,-16,-16,-23,-36,-32,-33,-28,-22,-43,-5,-32,-20,-41],
+    [-74,-35,-18,-18,-11,15,4,-17,-12,17,14,17,17,38,23,11,10,17,23,15,20,45,44,13,-8,22,24,27,26,33,26,3,-18,-4,21,24,27,23,9,-11,-19,-3,11,21,23,16,7,-9,-27,-11,4,13,14,4,-5,-17,-53,-34,-21,-11,-28,-14,-24,-43]];
+  // Zobrist anahtarları (sabit tohumlu)
+  let seed = 20240607;
+  const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed | 0; };
+  const Z1 = new Int32Array(16 * 128), Z2 = new Int32Array(16 * 128);
+  for (let i = 0; i < Z1.length; i++) { Z1[i] = rnd(); Z2[i] = rnd(); }
+  // 0 numaralı taş satırı boş: hak, geçerken alma ve sıra anahtarları orada (0-15 hak, 16-127 ep), sıra 7*128'de
+  const T1 = rnd(), T2 = rnd();
+  const CR = new Uint8Array(128).fill(15); CR[4] = 12; CR[0] = 13; CR[7] = 14; CR[116] = 3; CR[112] = 7; CR[119] = 11; // K1 Q2 k4 q8
+  const sqName = s => 'abcdefgh'[s & 7] + ((s >> 4) + 1);
+  const sqOf = n => n.charCodeAt(0) - 97 + (n.charCodeAt(1) - 49) * 16;
+  const from = m => m & 127, to = m => m >> 7 & 127, promo = m => m >> 14 & 7, flag = m => m >> 17;
+
+  class Pos {
+    constructor(fen = START) {
+      this.b = new Uint8Array(128); this.k = [-1, -1]; this.mg = this.eg = this.ph = 0; this.h1 = this.h2 = 0;
+      this.stack = []; this.keys = [];
+      const [bd, t = 'w', c = '-', e = '-', half = 0, full = 1] = fen.split(' ');
+      let r = 7, f = 0;
+      for (const x of bd) {
+        if (x === '/') { r--; f = 0; } else if (x > '0' && x < '9') f += +x;
+        else { const l = x.toLowerCase(); this.put(r * 16 + f++, CH.indexOf(l) | (l === x ? 8 : 0)); }
+      }
+      this.turn = t === 'w' ? 0 : 8; this.cr = 0;
+      for (const x of c) this.cr |= { K: 1, Q: 2, k: 4, q: 8 }[x] || 0;
+      this.ep = e === '-' ? 0 : sqOf(e); this.half = +half; this.full = +full;
+      this.h1 ^= Z1[this.cr] ^ (this.ep ? Z1[this.ep] : 0) ^ (this.turn ? T1 : 0);
+      this.h2 ^= Z2[this.cr] ^ (this.ep ? Z2[this.ep] : 0) ^ (this.turn ? T2 : 0);
+    }
+    put(s, p) {
+      const t = p & 7, i = p & 8 ? s >> 4 << 3 | s & 7 : 7 - (s >> 4) << 3 | s & 7, g = p & 8 ? -1 : 1;
+      this.b[s] = p; this.mg += g * (MV[t] + MG[t][i]); this.eg += g * (EV[t] + EG[t][i]); this.ph += PH[t];
+      this.h1 ^= Z1[p << 7 | s]; this.h2 ^= Z2[p << 7 | s]; if (t === 6) this.k[p >> 3] = s;
+    }
+    del(s) {
+      const p = this.b[s], t = p & 7, i = p & 8 ? s >> 4 << 3 | s & 7 : 7 - (s >> 4) << 3 | s & 7, g = p & 8 ? -1 : 1;
+      this.b[s] = 0; this.mg -= g * (MV[t] + MG[t][i]); this.eg -= g * (EV[t] + EG[t][i]); this.ph -= PH[t];
+      this.h1 ^= Z1[p << 7 | s]; this.h2 ^= Z2[p << 7 | s];
+    }
+    fen() {
+      let o = '';
+      for (let r = 7; r >= 0; r--) {
+        let n = 0;
+        for (let f = 0; f < 8; f++) { const p = this.b[r * 16 + f]; if (!p) n++; else { if (n) o += n; n = 0; o += p & 8 ? CH[p & 7] : CH[p & 7].toUpperCase(); } }
+        if (n) o += n; if (r) o += '/';
+      }
+      const c = (this.cr & 1 ? 'K' : '') + (this.cr & 2 ? 'Q' : '') + (this.cr & 4 ? 'k' : '') + (this.cr & 8 ? 'q' : '');
+      return `${o} ${this.turn ? 'b' : 'w'} ${c || '-'} ${this.ep ? sqName(this.ep) : '-'} ${this.half} ${this.full}`;
+    }
+    // by tarafının s karesine vuran taşlarının kareleri
+    attackers(s, by) {
+      const b = this.b, out = [];
+      const d = by ? 16 : -16;
+      for (const x of [s + d - 1, s + d + 1]) if (!(x & 0x88) && b[x] === (1 | by)) out.push(x);
+      for (const x of DIR[2]) if (!(s + x & 0x88) && b[s + x] === (2 | by)) out.push(s + x);
+      for (let i = 0; i < 8; i++) {
+        const x = DIR[5][i]; let q = s + x, n = 1;
+        while (!(q & 0x88)) {
+          const p = b[q];
+          if (p) { const t = p & 7; if ((p & 8) === by && (t === 5 || t === (i < 4 ? 4 : 3) || t === 6 && n === 1)) out.push(q); break; }
+          q += x; n++;
+        }
+      }
+      return out;
+    }
+    attacked(s, by) {
+      const b = this.b, d = by ? 16 : -16;
+      if (!(s + d - 1 & 0x88) && b[s + d - 1] === (1 | by) || !(s + d + 1 & 0x88) && b[s + d + 1] === (1 | by)) return true;
+      const N = DIR[2], K = DIR[5];
+      for (let i = 0; i < 8; i++) { const q = s + N[i]; if (!(q & 0x88) && b[q] === (2 | by)) return true; }
+      for (let i = 0; i < 8; i++) {
+        const x = K[i]; let q = s + x, n = 1;
+        while (!(q & 0x88)) {
+          const p = b[q];
+          if (p) { const t = p & 7; if ((p & 8) === by && (t === 5 || t === (i < 4 ? 4 : 3) || t === 6 && n === 1)) return true; break; }
+          q += x; n++;
+        }
+      }
+      return false;
+    }
+    inCheck(side = this.turn) { const k = this.k[side >> 3]; return k >= 0 && this.attacked(k, side ^ 8); }
+    gen(caps) { // sözde-yasal hamleler
+      const b = this.b, us = this.turn, L = [];
+      for (let s = 0; s < 120; s++) {
+        if (s & 0x88) { s += 7; continue; }
+        const p = b[s]; if (!p || (p & 8) !== us) continue;
+        const t = p & 7;
+        if (t === 1) {
+          const d = us ? -16 : 16, last = us ? 0 : 7, q = s + d;
+          const add = (x, fl) => { if (x >> 4 === last) for (let k = 5; k > 1; k--) L.push(s | x << 7 | k << 14); else L.push(s | x << 7 | fl << 17); };
+          if (!(q & 0x88) && !b[q] && (!caps || q >> 4 === last)) { add(q, 0); if (!caps && s >> 4 === (us ? 6 : 1) && !b[q + d]) add(q + d, 4); }
+          for (const x of [q - 1, q + 1]) if (!(x & 0x88)) { if (b[x] && (b[x] & 8) !== us) add(x, 0); else if (this.ep && x === this.ep && !b[x] && x >> 4 === (us ? 2 : 5)) add(x, 1); }
+          continue;
+        }
+        const D = DIR[t];
+        for (let i = 0; i < D.length; i++) {
+          let q = s + D[i];
+          while (!(q & 0x88)) {
+            const c = b[q];
+            if (!c) { if (!caps) L.push(s | q << 7); } else { if ((c & 8) !== us) L.push(s | q << 7); break; }
+            if (t === 2 || t === 6) break; q += D[i];
+          }
+        }
+        if (t === 6 && !caps && s === (us ? 116 : 4)) {
+          const r = us ? this.cr >> 2 : this.cr, o = us ^ 8;
+          if (r & 3 && !this.attacked(s, o)) {
+            if (r & 1 && b[s + 3] === (4 | us) && !b[s + 1] && !b[s + 2] && !this.attacked(s + 1, o)) L.push(s | s + 2 << 7 | 2 << 17);
+            if (r & 2 && b[s - 4] === (4 | us) && !b[s - 1] && !b[s - 2] && !b[s - 3] && !this.attacked(s - 1, o)) L.push(s | s - 2 << 7 | 2 << 17);
+          }
+        }
+      }
+      return L;
+    }
+    make(m) {
+      const f = from(m), t = to(m), fl = flag(m), us = this.turn, p = this.b[f];
+      const cs = fl & 1 ? t + (us ? 16 : -16) : t, c = this.b[cs];
+      this.stack.push([m, p, c, cs, this.cr, this.ep, this.half]); this.keys.push(this.h1, this.h2);
+      this.h1 ^= Z1[this.cr] ^ (this.ep ? Z1[this.ep] : 0) ^ T1; this.h2 ^= Z2[this.cr] ^ (this.ep ? Z2[this.ep] : 0) ^ T2;
+      if (c) this.del(cs);
+      this.del(f); this.put(t, promo(m) ? promo(m) | us : p);
+      if (fl & 2) { const a = t > f ? t + 1 : t - 2, z = t > f ? t - 1 : t + 1; this.del(a); this.put(z, 4 | us); }
+      this.cr &= CR[f] & CR[t]; this.ep = 0;
+      if (fl & 4 && (this.b[t - 1] === (1 | us ^ 8) && !(t - 1 & 0x88) || !(t + 1 & 0x88) && this.b[t + 1] === (1 | us ^ 8))) this.ep = (f + t) >> 1;
+      this.half = c || (p & 7) === 1 ? 0 : this.half + 1; if (us) this.full++;
+      this.turn ^= 8;
+      this.h1 ^= Z1[this.cr] ^ (this.ep ? Z1[this.ep] : 0); this.h2 ^= Z2[this.cr] ^ (this.ep ? Z2[this.ep] : 0);
+    }
+    undo() {
+      const [m, p, c, cs, cr, ep, half] = this.stack.pop(), f = from(m), t = to(m);
+      this.turn ^= 8; if (this.turn) this.full--;
+      this.del(t); this.put(f, p); if (c) this.put(cs, c);
+      if (flag(m) & 2) { const a = t > f ? t + 1 : t - 2, z = t > f ? t - 1 : t + 1; this.del(z); this.put(a, 4 | this.turn); }
+      this.cr = cr; this.ep = ep; this.half = half; this.h2 = this.keys.pop(); this.h1 = this.keys.pop();
+    }
+    skip() { this.stack.push([this.ep]); this.keys.push(this.h1, this.h2); if (this.ep) { this.h1 ^= Z1[this.ep]; this.h2 ^= Z2[this.ep]; } this.ep = 0; this.h1 ^= T1; this.h2 ^= T2; this.turn ^= 8; }
+    unskip() { this.ep = this.stack.pop()[0]; this.h2 = this.keys.pop(); this.h1 = this.keys.pop(); this.turn ^= 8; }
+    moves(sq) {
+      return this.gen().filter(m => { if (sq !== undefined && from(m) !== sq) return false; this.make(m); const ok = !this.inCheck(this.turn ^ 8); this.undo(); return ok; });
+    }
+    find(u) { return this.moves().find(m => uci(m) === u) || 0; }
+    play(u) { const m = this.find(u); if (m) this.make(m); return m; }
+    bySan(s) { s = s.replace(/[+#]/g, ''); return this.moves().find(m => this.san(m).replace(/[+#]/g, '') === s) || 0; }
+    reps() { let n = 1; for (let i = this.keys.length - 2; i >= 0; i -= 2) if (this.keys[i] === this.h1 && this.keys[i + 1] === this.h2) n++; return n; }
+    thin() { // mat edecek taş kalmadı
+      let n = 0; for (let s = 0; s < 120; s++) { if (s & 0x88) continue; const t = this.b[s] & 7; if (t === 1 || t > 3 && t < 6) return false; if (t === 2 || t === 3) n++; }
+      return n < 2;
+    }
+    status() {
+      if (!this.moves().length) return this.inCheck() ? 'mat' : 'pat';
+      return this.thin() ? 'yetersiz' : this.half >= 100 ? 'elli' : this.reps() > 2 ? 'tekrar' : '';
+    }
+    san(m, L = ' NBRQK') { // L: taş harfleri; Türkçe için ' AFKVŞ'
+      const f = from(m), t = to(m), p = this.b[f] & 7, all = this.moves(); let s;
+      if (flag(m) & 2) s = t > f ? 'O-O' : 'O-O-O';
+      else {
+        const cap = this.b[t] || flag(m) & 1;
+        if (p === 1) s = (cap ? sqName(f)[0] + 'x' : '') + sqName(t) + (promo(m) ? '=' + L[promo(m) - 1] : '');
+        else {
+          const o = all.filter(x => x !== m && to(x) === t && this.b[from(x)] === this.b[f]); let d = '';
+          if (o.length) d = !o.some(x => (from(x) & 7) === (f & 7)) ? sqName(f)[0] : !o.some(x => from(x) >> 4 === f >> 4) ? sqName(f)[1] : sqName(f);
+          s = L[p - 1] + d + (cap ? 'x' : '') + sqName(t);
+        }
+      }
+      this.make(m); if (this.inCheck()) s += this.moves().length ? '+' : '#'; this.undo(); return s;
+    }
+    // s karesindeki taşı by tarafı alırsa net kazanç (karşılıklı alışlar sonunda)
+    see(s, by) {
+      const v = this.b[s]; if (!v) return 0;
+      let best = 0, bv = 1e9; for (const a of this.attackers(s, by)) { const x = VAL[this.b[a] & 7]; if (x < bv) { bv = x; best = a; } }
+      if (bv === 1e9 || (this.b[best] & 7) === 6 && this.attackers(s, by ^ 8).length) return 0;
+      const p = this.b[best]; this.b[best] = 0; this.b[s] = p;
+      const g = VAL[v & 7] - this.see(s, by ^ 8); this.b[best] = p; this.b[s] = v; return Math.max(0, g);
+    }
+    hanging(side) { const o = []; for (let s = 0; s < 120; s++) { if (s & 0x88) continue; const p = this.b[s]; if (p && (p & 8) === side && (p & 7) < 6 && this.see(s, side ^ 8) >= 90) o.push(s); } return o; }
+  }
+  const uci = m => sqName(from(m)) + sqName(to(m)) + (promo(m) ? CH[promo(m)] : '');
+
+  // --- Arama ---
+  const N = 1 << 19, tk1 = new Int32Array(N), tk2 = new Int32Array(N), tm = new Int32Array(N), ts = new Int16Array(N), td = new Int8Array(N), tf = new Uint8Array(N);
+  const MATE = 30000; let nodes, stop, hist, kill, P;
+  function evaluate() {
+    const p = Math.min(P.ph, 24); let s = (P.mg * p + P.eg * (24 - p)) / 24;
+    if (P.ph <= 10) { // yalnız kalan şahı köşeye sür
+      const w = s > 300, l = w ? 1 : 0, a = P.k[l ^ 1], z = P.k[l];
+      if ((w || s < -300) && a >= 0 && z >= 0) {
+        const c = Math.abs((z & 7) - 3.5) + Math.abs((z >> 4) - 3.5), d = Math.abs((a & 7) - (z & 7)) + Math.abs((a >> 4) - (z >> 4));
+        s += (w ? 1 : -1) * (c * 10 + (14 - d) * 5);
+      }
+    }
+    return (P.turn ? -s : s) + 10 | 0;
+  }
+  function order(L, tmv, ply) {
+    const b = P.b, sc = L.map(m => {
+      if (m === tmv) return 1e9; const c = b[to(m)] & 7;
+      if (c || promo(m)) return 1e7 + VAL[c] * 10 + VAL[promo(m)] - (b[from(m)] & 7);
+      return kill[ply * 2] === m ? 9e6 : kill[ply * 2 + 1] === m ? 8e6 : hist[(b[from(m)] << 7) | to(m)];
+    });
+    return i => { let j = i; for (let k = i + 1; k < L.length; k++) if (sc[k] > sc[j]) j = k; const m = L[j]; L[j] = L[i]; L[i] = m; const s = sc[j]; sc[j] = sc[i]; sc[i] = s; return m; };
+  }
+  function tickClock() { if (!(++nodes & 1023) && Date.now() > stop) throw stop; }
+  function quiet(a, b, ply) {
+    tickClock(); const chk = P.inCheck();
+    if (!chk) { const e = evaluate(); if (e >= b || ply > 60) return e; if (e > a) a = e; }
+    if (ply > 60) return evaluate();
+    const L = P.gen(!chk), pick = order(L, 0, ply), base = evaluate(); let n = 0;
+    for (let i = 0; i < L.length; i++) {
+      const m = pick(i); if (!chk && !promo(m) && base + VAL[P.b[to(m)] & 7] + 200 < a) continue;
+      P.make(m); if (P.inCheck(P.turn ^ 8)) { P.undo(); continue; } n++;
+      const s = -quiet(-b, -a, ply + 1); P.undo();
+      if (s >= b) return s; if (s > a) a = s;
+    }
+    return chk && !n ? -MATE + ply : a;
+  }
+  function drawn() { if (P.half >= 100) return true; const k = P.keys; for (let i = k.length - 4, n = 0; i >= 0 && n <= P.half; i -= 2, n++) if (k[i] === P.h1 && k[i + 1] === P.h2) return true; return P.ph < 2 && P.thin(); }
+  function search(d, a, b, ply, pv, nul) {
+    if (ply && drawn()) return 0;
+    const chk = P.inCheck(); if (chk) d++;
+    if (d <= 0 || ply > 60) return quiet(a, b, ply);
+    tickClock();
+    const i = P.h1 & N - 1, hit = tk1[i] === P.h1 && tk2[i] === P.h2, tmv = hit ? tm[i] : 0, a0 = a;
+    if (hit && ply && td[i] >= d && b - a === 1) {
+      let s = ts[i]; if (s > 29000) s -= ply; else if (s < -29000) s += ply;
+      if (tf[i] === 0 || tf[i] === 1 && s >= b || tf[i] === 2 && s <= a) return s;
+    }
+    if (nul && !chk && d > 2 && P.ph > 4 && b - a === 1 && evaluate() >= b) {
+      P.skip(); const s = -search(d - 3, -b, 1 - b, ply + 1, [], false); P.unskip(); if (s >= b) return s > 29000 ? b : s;
+    }
+    const L = P.gen(), pick = order(L, tmv, ply); let best = -MATE * 2, bm = 0, n = 0;
+    for (let j = 0; j < L.length; j++) {
+      const m = pick(j), cap = P.b[to(m)] || promo(m), pc = P.b[from(m)];
+      P.make(m); if (P.inCheck(P.turn ^ 8)) { P.undo(); continue; } n++;
+      const line = []; let s;
+      if (n === 1) s = -search(d - 1, -b, -a, ply + 1, line, true);
+      else {
+        const r = d > 2 && n > 4 && !cap && !chk ? n > 14 ? 2 : 1 : 0;
+        s = -search(d - 1 - r, -a - 1, -a, ply + 1, line, true);
+        if (s > a && (r || s < b)) s = -search(d - 1, -b, -a, ply + 1, line, true);
+      }
+      P.undo();
+      if (s > best) { best = s; bm = m; if (s > a) { a = s; pv.length = 0; pv.push(m, ...line); } }
+      if (a >= b) { if (!cap) { if (kill[ply * 2] !== m) { kill[ply * 2 + 1] = kill[ply * 2]; kill[ply * 2] = m; } hist[pc << 7 | to(m)] += d * d; } break; }
+    }
+    if (!n) return chk ? -MATE + ply : 0;
+    tk1[i] = P.h1; tk2[i] = P.h2; tm[i] = bm; td[i] = d; tf[i] = best >= b ? 1 : best <= a0 ? 2 : 0; ts[i] = best > 29000 ? best + ply : best < -29000 ? best - ply : best;
+    return best;
+  }
+  const setup = (start, moves) => { P = new Pos(start); for (const u of moves) P.play(u); nodes = 0; hist = new Int32Array(2048); kill = new Int32Array(200); };
+  // En iyi hamle: süre (ms) ve derinlik sınırlı
+  function think(start, moves, ms = 400, depth = 30) {
+    setup(start, moves); const base = P.stack.length, legal = P.moves(); let out = { move: '', score: 0, pv: [], depth: 0 };
+    if (!legal.length) { out.score = P.inCheck() ? -MATE : 0; return out; }
+    out.move = uci(legal[0]); stop = Infinity;
+    const end = Date.now() + ms;
+    try { for (let d = 1; d <= depth; d++) { const pv = [], s = search(d, -MATE, MATE, 0, pv, false); if (pv.length) out = { move: uci(pv[0]), score: s, pv: pv.map(uci), depth: d }; stop = end; if (Date.now() > end || Math.abs(s) > 29000 && MATE - Math.abs(s) <= d) break; } }
+    catch (e) { if (e !== stop) throw e; }
+    while (P.stack.length > base) P.undo();
+    return out;
+  }
+  // Bütün kök hamleleri puanlar (seviyeli oyun ve bulmaca üretimi için)
+  function rank(start, moves, depth) {
+    setup(start, moves); stop = Infinity;
+    return P.moves().map(m => { P.make(m); const s = P.status() === 'tekrar' ? 0 : -search(depth - 1, -MATE, MATE, 1, [], true); P.undo(); return { move: uci(m), score: s }; }).sort((a, b) => b.score - a.score);
+  }
+  const LEVELS = [{ depth: 1, noise: 260, slip: .28 }, { depth: 2, noise: 130, slip: .08 }, { depth: 3, noise: 55 }, { depth: 4, noise: 18 }, { ms: 400, max: 5 }, { ms: 2200, max: 30 }];
+  function choose(start, moves, lv) {
+    const L = LEVELS[lv]; if (L.ms) return think(start, moves, L.ms, L.max).move;
+    const r = rank(start, moves, L.depth);
+    if (L.slip && Math.random() < L.slip) return r[Math.random() * r.length | 0].move;
+    for (const x of r) x.score += (Math.random() + Math.random() - 1) * L.noise;
+    return r.sort((a, b) => b.score - a.score)[0].move;
+  }
+  return { Pos, START, VAL, MATE, uci, sqName, sqOf, from, to, promo, flag, think, rank, choose };
+})();
+</script>
+<script>
+// ---- İçerik: dersler, açılışlar, alıştırmalar ----
+// Ders adımı: yildiz = tek taşla kareleri topla; hamle = beklenen hamleler ("a|b" iki doğru demek); mat = mat eden her hamle
+const LESSONS = [
+  { g: 'Taşlar', t: 'Kale', s: 'Düz gider: yatay ve dikey', steps: [
+    { fen: '8/8/8/8/8/8/8/R7 w - - 0 1', x: 'Kale yatay ve dikey yönde, önü açık olduğu sürece istediği kadar gider. Yıldızları topla.', yildiz: 'a6 f6 f2' },
+    { fen: '8/8/3p3p/8/8/8/8/3R4 w - - 0 1', x: 'Bir taşı almak için onun karesine gidersin. İki siyah piyonu da al.', yildiz: 'd6 h6' }] },
+  { g: 'Taşlar', t: 'Fil', s: 'Çapraz gider', steps: [
+    { fen: '8/8/8/8/8/8/8/2B5 w - - 0 1', x: 'Fil yalnız çapraz gider, bu yüzden oyun boyunca aynı renkte kalır. Yıldızları topla.', yildiz: 'g5 d8 b6' }] },
+  { g: 'Taşlar', t: 'Vezir', s: 'Kale ile filin birleşimi', steps: [
+    { fen: '8/8/8/8/8/8/8/3Q4 w - - 0 1', x: 'Vezir hem düz hem çapraz gider; tahtadaki en güçlü taştır. Yıldızları topla.', yildiz: 'd7 h3 h8' }] },
+  { g: 'Taşlar', t: 'At', s: 'L çizer, taşların üstünden atlar', steps: [
+    { fen: '8/8/8/8/8/8/8/1N6 w - - 0 1', x: 'At iki kare düz, bir kare yana gider. Her hamlede bastığı karenin rengi değişir. Yıldızları topla.', yildiz: 'c3 d5 f6' },
+    { fen: '8/8/8/8/8/8/3PPPPP/6N1 w - - 0 1', x: 'At, önündeki taşların üstünden atlayabilen tek taştır. Piyonların arkasından çık.', yildiz: 'f3 g5' }] },
+  { g: 'Taşlar', t: 'Şah', s: 'Her yöne bir kare', steps: [
+    { fen: '8/8/8/8/8/8/8/4K3 w - - 0 1', x: 'Şah her yöne yalnız bir kare gider. Rakibin vurduğu bir kareye asla giremez. Yıldızları topla.', yildiz: 'f2 g3 f4' }] },
+  { g: 'Taşlar', t: 'Piyon', s: 'Düz ilerler, çapraz alır', steps: [
+    { fen: '8/8/8/8/8/8/4P3/8 w - - 0 1', x: 'Piyon ileri doğru bir kare gider; ilk hamlesinde isterse iki kare gidebilir. Yıldızları topla.', yildiz: 'e4 e5' },
+    { fen: '8/5p2/4p3/3p4/4P3/8/8/8 w - - 0 1', x: 'Piyon karşısındaki taşı alamaz, yalnız çaprazındakini alır. Üç piyonu da al.', yildiz: 'd5 e6 f7' }] },
+  { g: 'Taşlar', t: 'Taşların değeri', s: 'Hangi alış kârlı?', steps: [
+    { fen: '6k1/5ppp/3q4/1p6/4N3/8/5PPP/6K1 w - - 0 1', x: 'Kabaca değerler: piyon 1, at 3, fil 3, kale 5, vezir 9. Atınla en değerli taşı al.', hamle: 'e4d6', son: '3 puanlık atla 9 puanlık veziri aldın.' },
+    { fen: '6k1/5ppp/2p5/3p4/8/1n3B2/1Q3PPP/6K1 w - - 0 1', x: 'Almadan önce sor: bu taş korunuyor mu? d5 piyonunu c6 koruyor. Korunmayan taşı bul ve al.', hamle: 'b2b3', yok: 'O taş korunuyor ya da değeri az. Hiçbir siyah taşın korumadığı ata bak.', son: 'b3 atını kimse korumuyordu, bedava geldi.' }] },
+
+  { g: 'Kurallar', t: 'Şah çekmekten kurtulma', s: 'Al, araya gir ya da kaç', steps: [
+    { fen: '4r1k1/8/8/8/B7/8/3P1P2/3QKB2 w - - 0 1', x: 'e8 kalesi şah çekiyor. Birinci yol: şah çeken taşı al.', hamle: 'a4e8', yok: 'Bu da şahı kurtarabilir ama en iyisi kaleyi almak. a4 filine bak.' },
+    { fen: '4r1k1/5ppp/8/8/8/2N5/3P1P2/3RKR2 w - - 0 1', x: 'İkinci yol: araya bir taş koy. Atınla kalenin yolunu kapat.', hamle: 'c3e2', yok: 'e4 karesinde kale atı alıp yeniden şah çeker, hatta mat eder. Atı şahın hemen önüne koy.' },
+    { fen: '4r1k1/8/8/8/8/8/3P4/3RK3 w - - 0 1', x: 'Üçüncü yol: şahı kaçır. Kalenin vurmadığı bir kareye git.', hamle: 'e1f1|e1f2' }] },
+  { g: 'Kurallar', t: 'Mat', s: 'Oyunu bitiren hamle', steps: [
+    { fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1', x: 'Şah tehdit altındaysa ve kurtulamıyorsa mattır. Siyah şah kendi piyonlarının arkasında sıkışmış. Tek hamlede mat et.', mat: 1, son: 'Buna son yatay matı denir. Şahına kaçış karesi açmayı unutma.' },
+    { fen: '5rk1/5ppp/8/6N1/8/3Q4/5PPP/6K1 w - - 0 1', x: 'Vezir, başka bir taşın koruduğu karede şaha yapışabilir. Atın koruduğu kareyi bul ve mat et.', mat: 1 }] },
+  { g: 'Kurallar', t: 'Pat', s: 'Kazanırken berabere kalma', steps: [
+    { fen: '7k/8/5K2/8/8/8/8/6Q1 w - - 0 1', x: 'Rakibin şahı tehdit altında değilse ama hiç hamlesi yoksa oyun pattır, yani berabere. Burada Vg6 pat olur. Sen mat eden hamleyi bul.', mat: 1, yok: 'Mat değil. Vezirini, şahının koruduğu bir kareden siyah şaha yaklaştır.' }] },
+  { g: 'Kurallar', t: 'Rok', s: 'Şah güvene, kale oyuna', steps: [
+    { fen: 'r3k2r/pppq1ppp/2np1n2/2b1p3/2B1P1b1/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1', x: 'Şah kaleye doğru iki kare gider, kale öbür yanına geçer. Şahı g1 karesine götürerek kısa rok yap.', hamle: 'e1g1' },
+    { fen: '4k3/1p6/b7/8/8/8/5PPP/R3K2R w KQ - 0 1', x: 'Şah tehdit altındayken, ya da geçeceği kare vuruluyorken rok yapılmaz. a6 fili f1 karesini vurduğu için kısa rok yasak. Uzun rok yap.', hamle: 'e1c1', yok: 'Şahı iki kare sola, c1 karesine götür.' }] },
+  { g: 'Kurallar', t: 'Geçerken alma', s: 'Piyonun özel alışı', steps: [
+    { fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', x: 'Siyah az önce d7 karesinden d5 karesine iki kare sürdü ve piyonunun yanına geldi. Bir kare gitmiş gibi onu d6 karesinde alabilirsin, ama yalnız hemen şimdi.', hamle: 'e5d6' }] },
+  { g: 'Kurallar', t: 'Terfi', s: 'Son yataya varan piyon', steps: [
+    { fen: '8/4P2k/8/8/8/8/8/4K3 w - - 0 1', x: 'Son yataya ulaşan piyon vezir, kale, fil ya da at olur. Piyonunu vezire çevir.', hamle: 'e7e8q', yok: 'Piyonu e8 karesine sür ve veziri seç.' },
+    { fen: '8/2P1k3/1q6/8/8/8/8/2K5 w - - 0 1', x: 'Bazen vezir en iyi seçim değildir. Hangi taş hem şah çeker hem de b6 vezirine vurur?', hamle: 'c7c8n', yok: 'c8 karesinden hem e7 hem b6 karesine vurabilen taşı düşün: L çizen.', son: 'At çatalı! Sıradaki hamlede veziri alırsın.' }] },
+
+  { g: 'Taktikler', t: 'Çatal', s: 'Tek taşla iki hedef', steps: [
+    { fen: 'r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1', x: 'Bir taşın aynı anda iki hedefe vurmasına çatal denir. Atınla hem şaha hem kaleye vur.', hamle: 'd5c7 e8d7 c7a8', son: 'Şah kaçmak zorundaydı, kale senin oldu.' },
+    { fen: '4k3/8/2n1r3/8/3P4/8/5PP1/R5K1 w - - 0 1', x: 'Çatalı piyon da atar. Piyonla iki taşa birden saldır.', hamle: 'd4d5 e6d6 d5c6' }] },
+  { g: 'Taktikler', t: 'Açmaz', s: 'Kıpırdarsa arkası açılır', steps: [
+    { fen: '4k3/8/8/4q3/8/8/5PPP/3R1RK1 w - - 0 1', x: 'Arkasında daha değerli bir taş olduğu için oynayamayan taş açmazdadır. Siyah veziri şahına açmaza al; kaleni öbür kalen korusun.', hamle: 'f1e1', yok: 'f1 kalesini vezirle şahın durduğu e dikeyine getir.', son: 'Vezir dikeyden çıkamaz. En fazla kaleyle değişilir.' },
+    { fen: '4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1', x: 'c6 atı açmazda, kaçamaz. Açmazdaki taşa bir de piyonla saldır.', hamle: 'd4d5' }] },
+  { g: 'Taktikler', t: 'Şiş', s: 'Öndeki kaçar, arkadaki düşer', steps: [
+    { fen: '4q3/8/8/4k3/8/8/8/R5K1 w - - 0 1', x: 'Şiş, açmazın tersidir: değerli taş öndedir. Şaha çek, kaçınca arkasındaki veziri al.', hamle: 'a1e1 e5d4 e1e8' }] },
+  { g: 'Taktikler', t: 'Açarak şah', s: 'Bir hamlede iki tehdit', steps: [
+    { fen: '4k3/1q6/8/8/4N3/8/5PPP/4R1K1 w - - 0 1', x: 'At çekilince arkasındaki kale şah çeker. Atı öyle bir yere götür ki hem kendisi de şah çeksin hem vezire vursun.', hamle: 'e4d6 e8d7 d6b7', yok: 'Kale şah çekiyor ama bu karede at yeterince iş yapmıyor. Hem e8 hem b7 karesine vuran yeri bul.', son: 'Çifte şahta araya girmek ya da almak yetmez; şah kaçmak zorundadır.' }] },
+  { g: 'Taktikler', t: 'Koruyanı yok et', s: 'Önce bekçiyi al', steps: [
+    { fen: '6k1/1p3ppp/2n5/1B2b3/8/8/5PPP/4R1K1 w - - 0 1', x: 'e5 filini yalnız c6 atı koruyor. Önce koruyanı al, sonra fili.', hamle: 'b5c6 b7c6 e1e5' }] },
+  { g: 'Taktikler', t: 'Saptırma ve mat', s: 'Vezir feda, son yatay', steps: [
+    { fen: 'r2r2k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1', x: 'Siyahın piyonları şahına yer bırakmıyor. Son yatayı koruyan kaleleri birer birer eksilt; vezirini vermekten korkma.', hamle: 'd2d8 a8d8 d1d8', son: 'Vezir verdin, mat ettin.' }] },
+
+  { g: 'Oyun sonu', t: 'Merdiven matı', s: 'İki kaleyle sıra sıra', steps: [
+    { fen: '8/3k4/R7/8/8/8/8/1R4K1 w - - 0 1', x: 'Bir kale yatayı kapatır, öbürü şah çeker; şah her seferinde bir sıra geriler. a6 kalesi altıncı yatayı tutuyor. Öbürüyle şah çek, sonra mat et.', hamle: 'b1b7 d7e8 a6a8' }] },
+  { g: 'Oyun sonu', t: 'Şah karşı karşıya', s: 'Piyonu vezire götüren sıra', steps: [
+    { fen: '4k3/8/8/4K3/4P3/8/8/8 w - - 0 1', x: 'Şahlar arada bir kareyle karşı karşıya gelince sırası gelen taraf yol vermek zorunda kalır. Buna opozisyon denir. Şahını piyonun önüne geçirip opozisyonu al.', hamle: 'e5e6', yok: 'Piyonu sürmek için erken. Önce şahın önden gitmeli, siyah şahın tam karşısına.', son: 'Siyah yana çekilmek zorunda, sen de öbür yandan ilerlersin.' }] },
+];
+// Motora karşı bitirilecek konumlar
+const DRILLS = [
+  { t: 'İki kaleyle mat', fen: '8/8/8/4k3/8/8/8/R3K2R w - - 0 1', x: 'Şahını yerinde bırak, kaleleri merdiven gibi yürüt.' },
+  { t: 'Vezirle mat', fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1', x: 'Vezirle şahı daralt, sonra kendi şahını yaklaştır. Pata dikkat.' },
+  { t: 'Tek kaleyle mat', fen: '8/8/8/4k3/8/8/8/R3K3 w - - 0 1', x: 'Kale kutuyu daraltır, şah şahı iter. 50 hamle içinde bitir.' },
+  { t: 'Piyonu vezir yap', fen: '4k3/8/8/4K3/4P3/8/8/8 w - - 0 1', x: 'Şahın piyonun önünden gitsin, opozisyonu al.' },
+];
+const OPENINGS = [
+  { t: 'İtalyan Açılışı', c: 'w', s: 'Hızlı gelişim, f7 karesine göz dikme', m: 'e4 Merkeze yerleş, fil ile vezire yol aç.|e5 Siyah da merkezden payını alır.|Nf3 At çıkar ve e5 piyonuna saldırır.|Nc6 Siyah piyonunu korur.|Bc4 Fil en zayıf nokta olan f7 karesine bakar.|Bc5 Siyah aynı planla yanıt verir.|c3 Bir sonraki adımda d4 sürmeyi hazırlar.|Nf6 At çıkar, e4 piyonuna saldırır.|d3 e4 sağlam, c1 filinin yolu açık.|d6 Siyah da merkezini destekler.|O-O Şah güvende, kale oyunda.' },
+  { t: 'İspanyol Açılışı', c: 'w', s: 'e5 piyonunun koruyucusuna baskı', m: 'e4 Merkeze yerleş.|e5 Siyah aynısını yapar.|Nf3 e5 piyonuna saldır.|Nc6 Siyah korur.|Bb5 e5 piyonunu koruyan ata baskı yap.|a6 Siyah file ne yapacağını sorar.|Ba4 Baskıyı sürdürerek geri çekil.|Nf6 e4 piyonuna saldırır.|O-O Önce şahı güvene al; e4 sonra geri alınır.|Be7 Siyah rok hazırlar.|Re1 e4 artık sağlam korunuyor.|b5 Siyah fili kovar.|Bb3 Fil yine f7 karesine bakar.' },
+  { t: 'Londra Sistemi', c: 'w', s: 'Az ezber, her yanıta aynı kuruluş', m: 'd4 Merkeze vezir piyonuyla yerleş.|d5 Siyah karşılık verir.|Bf4 Fili, piyon zinciri kapanmadan dışarı çıkar.|Nf6 Doğal bir gelişim hamlesi.|e3 d4 desteklenir, öbür filin yolu açılır.|e6 Siyah da merkezini destekler.|Nf3 e5 karesini gözet.|Bd6 Siyah iyi filini değişmek ister.|Bg3 Değişimi kendi şartlarına bırak.|O-O Siyah şahını güvene alır.|Bd3 Fil h7 karesine bakar.|c5 Siyah merkeze yandan vurur.|c3 d4 sapasağlam: piyon üçgeni tamam.' },
+  { t: 'Vezir Gambiti', c: 'w', s: 'Kanat piyonuyla merkez kazanma', m: 'd4 Merkeze yerleş.|d5 Siyah da yerleşir.|c4 Siyahın merkez piyonuna yandan saldır.|e6 Siyah kabul etmez, d5 piyonunu destekler.|Nc3 d5 üzerindeki baskı artar.|Nf6 Siyah bir koruyucu daha ekler.|Bg5 d5 piyonunun koruyucusu olan atı açmaza al.|Be7 Siyah açmazı çözer.|e3 Merkezi sağlamlaştır, f1 filine yol aç.|O-O Siyah şahını güvene alır.|Nf3 Son atı da çıkar; sırada fil ve rok var.' },
+  { t: 'Sicilya Savunması', c: 'b', s: 'Dengesiz ve mücadeleci (Najdorf)', m: 'e4 Beyaz merkeze yerleşir.|c5 d4 karesini kanattan denetle; simetriyi boz.|Nf3 Beyaz d4 hazırlar.|d6 e5 karesini denetle, c8 filine yol aç.|d4 Beyaz merkezi açar.|cxd4 Kanat piyonunu merkez piyonuyla değiş: kârlı bir takas.|Nxd4 Beyaz geri alır.|Nf6 e4 piyonuna saldırarak at çıkar.|Nc3 Beyaz korur.|a6 b5 karesini beyazın taşlarına kapat; b5 sürmeyi hazırla.' },
+  { t: 'Fransız Savunması', c: 'b', s: 'Sağlam zincir, d4 karesine baskı', m: 'e4 Beyaz merkeze yerleşir.|e6 d5 sürmeyi destekle.|d4 Beyaz tam merkez kurar.|d5 Merkeze hemen meydan oku.|e5 Beyaz alan kazanır.|c5 Zincirin dibine, d4 karesine vur.|c3 Beyaz d4 piyonunu destekler.|Nc6 Baskıya bir taş daha ekle.|Nf3 Beyaz bir koruyucu daha getirir.|Qb6 Hem d4 hem b2 üzerine baskı kur.' },
+  { t: 'Caro-Kann Savunması', c: 'b', s: 'Sağlam yapı, açıkta duran fil', m: 'e4 Beyaz merkeze yerleşir.|c6 d5 sürmeyi c piyonuyla destekle; c8 filinin yolu açık kalsın.|d4 Beyaz merkezi tamamlar.|d5 Merkeze meydan oku.|Nc3 Beyaz e4 piyonunu korur.|dxe4 Gerginliği çöz.|Nxe4 Beyaz geri alır.|Bf5 Fili ata saldırarak dışarı çıkar.|Ng3 At kaçar ve file saldırır.|Bg6 Fil güvenli köşegeninde kalır.' },
+  { t: 'Şah-Hint Savunması', c: 'b', s: 'Önce kale kur, sonra merkeze vur', m: 'd4 Beyaz merkeze yerleşir.|Nf6 e4 karesini denetle.|c4 Beyaz alan kazanır.|g6 Fil için g7 karesini hazırla.|Nc3 Beyaz e4 hazırlar.|Bg7 Fil uzun köşegene yerleşir.|e4 Beyaz geniş merkez kurar.|d6 e5 karesini tut.|Nf3 Beyaz gelişir.|O-O Şah güvende; şimdi e5 ya da c5 ile merkeze vurmaya hazırsın.' },
+  { t: 'Çoban matını savuşturma', c: 'b', s: 'Erken vezir saldırısına sakin yanıt', m: 'e4 Beyaz merkeze yerleşir.|e5 Sen de yerleş.|Qh5 Beyaz erken vezir çıkarır: e5 piyonuna saldırır, f7 karesine göz diker.|Nc6 e5 piyonunu korurken gelişirsin.|Bc4 Tehdit: Vxf7 mat!|g6 Veziri kov ve yolu kapat.|Qf3 Yine f7 üzerinden mat tehdidi.|Nf6 Yolu atla kapat. Beyaz vezirle vakit kaybetti, sen iki at çıkardın.' },
+];
+// Oyun sırasında açılış adı göstermek için ek başlangıçlar
+const NAMES = [['e4 e5', 'Açık Oyun'], ['e4 d5', 'İskandinav Savunması'], ['e4 c5', 'Sicilya Savunması'], ['e4 e6', 'Fransız Savunması'], ['e4 c6', 'Caro-Kann Savunması'], ['e4 d6', 'Pirc Savunması'], ['e4 Nf6', 'Alekhine Savunması'], ['d4 d5', 'Vezir Piyonu Oyunu'], ['d4 d5 c4', 'Vezir Gambiti'], ['d4 d5 c4 c6', 'Slav Savunması'], ['d4 d5 c4 dxc4', 'Kabul Edilmiş Vezir Gambiti'], ['d4 d5 c4 e6', 'Reddedilmiş Vezir Gambiti'], ['d4 Nf6', 'Hint Savunması'], ['d4 Nf6 c4 e6 Nc3 Bb4', 'Nimzo-Hint Savunması'], ['d4 Nf6 c4 g6', 'Şah-Hint Savunması'], ['d4 Nf6 c4 g6 Nc3 d5', 'Grünfeld Savunması'], ['d4 f5', 'Hollanda Savunması'], ['c4', 'İngiliz Açılışı'], ['Nf3', 'Réti Açılışı'], ['e4 e5 f4', 'Şah Gambiti'], ['e4 e5 Nc3', 'Viyana Açılışı'], ['e4 e5 Nf3 Nf6', 'Petrov Savunması'], ['e4 e5 Nf3 Nc6 d4', 'İskoç Açılışı'], ['e4 e5 Nf3 Nc6 Bc4', 'İtalyan Açılışı'], ['e4 e5 Nf3 Nc6 Bc4 Nf6', 'İki At Savunması'], ['e4 e5 Nf3 Nc6 Bb5', 'İspanyol Açılışı'], ['e4 e5 Nf3 d6', 'Philidor Savunması'], ['d4 d5 Bf4', 'Londra Sistemi'], ['d4 Nf6 Bf4', 'Londra Sistemi']];
+// Bulmacalar: [konum, çözüm, tür]. Çözümler motorla doğrulandı, ilk hamle tektir.
+const PUZZLES = [
+  ["7k/R4Qpp/6n1/8/1B1P4/6PP/8/7K w - - 1 53", "f7g7", "m1"],
+  ["8/5pkp/6P1/p7/3bp1P1/2p5/2p1KP2/7r b - - 0 55", "c2c1n", "m1"],
+  ["8/5p2/5kr1/8/3PQ3/2q1P1P1/5PB1/q2R3K w - - 8 54", "e4e5", "m1"],
+  ["8/2p2k2/5np1/8/PP1r3P/4KP2/3r4/1RR5 b - - 3 44", "f6d5", "m1"],
+  ["2k3r1/2r2R2/1p4pp/4Q3/2P1P1P1/pb1P2R1/8/6K1 w - - 0 52", "e5c7", "m1"],
+  ["2k5/1qp2Q2/1p6/p7/PnP2B2/4P2P/2P2PP1/6K1 w - - 7 48", "f7e8", "m1"],
+  ["3r2k1/2p2p1p/8/2Pq2p1/5r2/PN2P3/4KP1P/5B2 b - - 2 37", "d5d1", "m1"],
+  ["2q5/1b2k1pp/1p4n1/1P2p2K/8/2n3PP/8/1R1Q2NR b - - 4 42", "c8f5", "m1"],
+  ["r4r2/1N3p1p/4k1p1/2R5/p2Q1p1N/P7/4B1PP/4K3 w - - 3 38", "d4d6", "m1"],
+  ["3QBr2/pp3p2/8/2kP4/1n5Q/b4N2/5PPP/1R2K2R w K - 1 34", "h4d4", "m1"],
+  ["r4R2/4p2r/k1p1N3/3n3p/2p1P3/P3P2P/1QP3P1/6K1 w - - 4 35", "f8a8", "m1"],
+  ["r7/2kPQ3/p1q4p/n7/4n3/P3B3/1P3PPP/3RKB1R w K - 1 33", "d7d8q", "m1"],
+  ["3rr1k1/p1p2pb1/6pp/8/Pq4PP/4BBn1/1P1Q1P2/1R2K1R1 b - - 2 26", "b4d2", "m1"],
+  ["r4r1k/1p3pp1/1n5p/p1p5/1nP4P/1P1QqPN1/P3p1P1/2R1KR2 b - - 1 23", "b4d3", "m1"],
+  ["8/8/5pk1/8/8/1R4p1/3r2r1/5K2 b - - 0 54", "d2f2 f1e1 g2g1", "m2"],
+  ["r7/2p5/2R5/p2R4/1k6/4B2N/1PK5/8 w - - 2 39", "e3d2 b4a4 c6c4", "m2"],
+  ["4r3/2p5/2k4p/pb1p4/3q4/8/2K5/R3N3 b - - 1 53", "e8e2 c2b3 d4b4", "m2"],
+  ["7k/5Q2/p5r1/1p5p/7P/P4RP1/5P2/6K1 w - - 7 49", "f7g6 a6a5 f3f8", "m2"],
+  ["1Q6/5k2/p1R4p/6p1/3bP3/1P4PP/3P2K1/8 w - - 0 44", "b8b7 f7e8 c6c8", "m2"],
+  ["3r3k/6p1/6Pp/3BQ3/2P5/4P3/5P2/2B1KR2 w - - 3 46", "f1h1 d8d5 e5e8", "m2"],
+  ["4r2k/4R3/1p3rpp/8/3QP3/1N5P/5PP1/1K6 w - - 3 48", "d4f6 h8g8 f6g7", "m2"],
+  ["6k1/2prpp2/8/1p2R3/3P1B1R/2P3P1/1r6/6K1 w - - 12 46", "e5g5 g8f8 h4h8", "m2"],
+  ["3rk3/1p3pp1/p1p5/q3b2B/4RP2/1K1p4/8/8 b - - 1 48", "a5c3 b3a2 c3b2", "m2"],
+  ["8/p2krp2/np6/8/P4P1p/1Pb4p/4pK2/8 b - - 2 42", "e2e1q f2f3 e1e2", "m2"],
+  ["2r5/p4k1p/6p1/3Knp2/2P5/1r6/1P1P4/R1B1b3 b - - 2 51", "b3d3 d5e5 e1g3", "m2"],
+  ["2Q5/3p1B2/4p1R1/1k2P3/2N5/2p5/PP3P1P/R3K3 w Q - 1 38", "b2c3 d7d5 a2a4", "m2"],
+  ["8/2k2pp1/4r1b1/1pp1p2p/8/1PK2PP1/5r2/2R5 b - - 1 52", "e6d6 f3f4 d6d3", "m2"],
+  ["1kn5/8/1r5p/p2p2pR/P4PP1/1QP1b3/6q1/1K6 b - - 7 45", "b6b3 b1a1 g2b2", "m2"],
+  ["3kr3/1p1p1p2/6pp/4b2P/2q5/4PK2/3P1PP1/2nR4 b - - 5 30", "f7f5 h5g6 c4e4", "m2"],
+  ["2r3k1/p4pp1/P1n4p/3BP3/8/1q6/1P1B1PRb/5K2 b - - 0 35", "b3d1 d2e1 d1d3", "m2"],
+  ["6k1/r3Q3/4p1pB/7p/1P1p4/P1pP4/2P2P1K/1R3R2 w - - 1 44", "e7a7 e6e5 a7g7", "m2"],
+  ["1k1rr3/5p1p/2Q1n3/p4B2/8/1qP4P/2P2PP1/1R3K1R w - - 4 31", "b1b3 b8a7 c6b7", "m2"],
+  ["3R4/2p3bk/4p2p/4n1p1/3N4/2Q1P1PP/PrP2q2/7K b - - 1 37", "b2b1 c3e1 b1e1", "m2"],
+  ["4k3/2p3R1/4BB2/p1p1pP1p/Pr2N2P/5P2/1P3b2/3RK3 w - - 0 35", "e1f1 f2d4 g7g8", "m2"],
+  ["r1b3q1/2k5/2p1p2p/pp2P3/P5P1/3R1Q1P/1P3P2/2R4K w - - 0 43", "f3c6 c7b8 c6c7", "m2"],
+  ["2r1k2r/pp3pp1/4p2B/qb6/2QP4/2n4N/2K2PPP/7q b - - 1 28", "h1d1 c2b2 d1b1", "m2"],
+  ["r1b5/3p3k/1p1p1Q2/p1n3B1/P3P3/2P5/1P3PPP/2KR1R2 w - - 0 27", "f6f7 h7h8 g5f6", "m2"],
+  ["2r2r2/1pp3k1/2b1Q1p1/p1qp2B1/2P5/P4B2/1P1Nn1K1/5R1R w - - 2 35", "g5h6 g7h7 h6f8", "m2"],
+  ["5r2/1b6/p2Qpp1k/P2p1Bp1/3P3p/2P2N1P/5PP1/4RRK1 w - - 7 37", "d6f8 h6h5 f8h8", "m2"],
+  ["rnr2kbQ/1p6/p1p1pB2/P4p2/2PPp3/8/1P3PP1/2RR3K w - - 1 39", "h8g7 f8e8 g7e7", "m2"],
+  ["4k3/2p1bp1p/3qbp2/3p4/P2P3P/p2P4/1r2BPr1/R1KQNR2 b - - 5 27", "d6f4 d1d2 f4d2", "m2"],
+  ["r3kr2/p1p1bp2/2p2n2/3p3p/P2P3P/2N1Pq2/1PPB1P1K/3R1R2 b q - 0 18", "e7d6 h2g1 f8g8", "m2"],
+  ["1rb1k2r/1pp2p1p/p2p4/8/1P2Pn1q/3B1PN1/PBPP4/R2QK1n1 b Qk - 1 19", "h4g3 e1f1 c8h3", "m2"],
+  ["r1qr2k1/ppn1b1B1/4p1Qp/3p1pp1/3P4/P1P1P2P/1P3PBP/4RRK1 w - - 11 26", "g7h6 g8h8 g6g7", "m2"],
+  ["8/8/3k4/6P1/5r2/4K3/3N4/8 w - - 0 45", "e3f4", "t1"],
+  ["6k1/p5p1/5b2/P2p4/1P2pP2/8/2r2P2/1R1K4 w - - 0 41", "d1c2", "t1"],
+  ["8/p3krbp/1p2p3/1P1p1p1P/6R1/P5P1/2P5/1K3B2 b - - 0 36", "f5g4", "t1"],
+  ["3Q4/1p3pk1/2r3p1/p2p1q2/3Pp2P/P3P1P1/1b3P2/1R3BK1 w - - 0 35", "b1b2", "t1"],
+  ["1r2kr2/3pqp2/p2p3Q/1p6/4b3/P4N2/1Pn1PPPP/R2K1B1R b - - 1 20", "c2a1", "t1"],
+  ["3r1b1r/ppk1ppp1/2p4p/4Q3/P5nP/5bP1/1P1P1P2/R1B1KR2 b - - 0 29", "g4e5", "t1"],
+  ["r2q1rk1/p1p1p1bp/2p1b1p1/1p2P3/3P1B2/3Q2NP/1PP2PP1/R3R1K1 b - - 0 18", "f8f4", "t1"],
+  ["r4rk1/p1q2p1p/bp3np1/2p5/2PpP3/P2n1BNP/1P1B2P1/RN1Q1K1R b - - 0 19", "c7g3", "t1"],
+  ["Bk6/1Pq5/8/8/p6P/P5P1/3B4/3K4 w - - 2 53", "d2f4 c7f4 g3f4", "t2"],
+  ["4rk2/1R6/p7/1P6/P2P4/R1Bb1K2/6r1/8 b - - 0 44", "d3e4 f3f4 e4b7", "t2"],
+  ["8/8/5P1p/p2b2pP/p1Pk2P1/P7/1P6/6K1 w - - 1 47", "c4d5 d4d5 f6f7", "t2"],
+  ["5r2/p7/bp4k1/P1p4R/6P1/1P1PP3/2PK4/2R2r2 b - - 2 33", "f8f2 d2c3 f1c1", "t2"],
+  ["nr3r1k/5pp1/b1p1p3/3p3p/3P2q1/2N1P3/1RPQ1PP1/4KBR1 w - - 0 23", "b2b8 f8b8 f1a6", "t2"],
+  ["2rr2k1/2p5/p3pnp1/Ppqp4/6Q1/1PPpP1PR/3N1KP1/2R2B2 b - - 0 26", "f6g4 f2g1 c5e3", "t2"],
+  ["1r2kr2/3pqp2/p2p3Q/1p6/1n2b3/P4N2/1PP1PPPP/R3KB1R b KQ - 2 19", "b4c2 e1d1 c2a1", "t2"],
+  ["r2qkb1r/1p5p/3p1p2/1NnQp1P1/4P1b1/3P1N2/2P1P1P1/1R2KB1R b Kkq - 1 21", "g4e6 d5c5 d6c5", "t2"],
+  ["1n2kb1r/rpp1p1pp/p2qb3/3P4/4p3/2P1B3/PP3PPP/R2QK1NR w KQk - 0 11", "e3a7 e6d5 a7b8", "t2"],
+  ["2r1qrk1/pp1b1p1p/2p4p/n2pb3/P5P1/1PP1PN1P/4BP2/RN1QK2R w KQ - 0 15", "b3b4 e5g7 b4a5", "t2"],
+  ["1rbq1rk1/pppp1pp1/2nb4/4p1N1/4P1QP/2NP4/PPP2PP1/R1B1K2R w KQ - 1 10", "g4h5 d8g5 h4g5", "t2"],
+  ["r2qkb1r/1pp2ppp/2n2n2/p3p3/4N3/6Pb/PPPPNPB1/R1BQ1RK1 w kq - 0 9", "e4f6 d8f6 g2h3", "t2"],
+  ["rn2kbnr/pb2pppp/1ppp4/6N1/4P2P/4Q3/PPPPBPq1/RNB1K2R w KQkq - 0 9", "e2f3 g2h1 f3h1", "t2"],
+  ["4rkr1/1R6/p7/1P6/P2P4/R1Bb1p2/5K2/8 b - - 4 43", "g8g2 f2f3 d3e4 f3f4 e4b7", "t3"],
+  ["nr3r1k/1b3pp1/2p1p3/P2p3p/3P2q1/2N1P3/1RPQ1PP1/4KBR1 w - - 1 22", "a5a6 b7a6 b2b8 f8b8 f1a6", "t3"],
+  ["r1q1kb1r/ppp1pppp/3p4/1N1P4/2n1n1b1/4BNP1/PP3PBP/R2QK2R w KQkq - 0 11", "d1a4 c7c6 a4c4 c6b5 c4e4", "t3"]
+];
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), { Pos, uci, sqName, sqOf, from, to, promo, flag, VAL, MATE } = Chess;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const TR = ' AFKVŞ', tsan = (p, m) => p.san(m, TR);
+const ADI = ['', 'piyon', 'at', 'fil', 'kale', 'vezir', 'şah'];
+const SENIN = ['', 'piyonunu', 'atını', 'filini', 'kaleni', 'vezirini'], ONUN = ['', 'piyonu', 'atı', 'fili', 'kaleyi', 'veziri'];
+const LV = [['Çırak', 'Sık hata yapar, taş kaptırır'], ['Acemi', 'Basit tehditleri görür'], ['Orta', 'Taşını kolay vermez'], ['İyi', 'Kısa taktikleri kaçırmaz'], ['Güçlü', 'Birkaç hamle ileriyi hesaplar'], ['Usta', 'Tüm gücüyle düşünür']];
+const pic = p => `<svg viewBox="0 0 45 45" aria-hidden="true"><use href="#${p & 8 ? 'b' : 'w'}${' PNBRQK'[p & 7]}"/></svg>`;
+
+// ---- Kayıt ----
+let S = { lv: 1, col: 'w', opp: 'pc', coach: true, halt: true, threat: false, sound: true, done: {}, puz: {}, open: {}, ptype: 'm1', wins: {}, game: null };
+const KEY = 'satranc-okulu';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
+
+// ---- Motor (Worker; açılamazsa aynı sayfada) ----
+let W, wid = 0; const wait = new Map();
+const run = d => d.k === 'think' ? Chess.think(d.start, d.moves, d.ms) : Chess.choose(d.start, d.moves, d.lv);
+try {
+  W = new Worker(URL.createObjectURL(new Blob([$('#engine').textContent + ';onmessage=e=>{const d=e.data;postMessage([d.id,d.k==="think"?Chess.think(d.start,d.moves,d.ms):Chess.choose(d.start,d.moves,d.lv)])}'], { type: 'text/javascript' })));
+  W.onmessage = e => { const f = wait.get(e.data[0]); wait.delete(e.data[0]); f && f.ok(e.data[1]); };
+  W.onerror = () => { W = null; for (const f of wait.values()) f.ok(run(f.d)); wait.clear(); };
+} catch { W = null; }
+const ask = d => new Promise(ok => { d.id = ++wid; if (W) { wait.set(d.id, { ok, d }); W.postMessage(d); } else setTimeout(() => ok(run(d)), 30); });
+
+// ---- Ses ----
+let ac; function snd(f = 220, t = .06) { if (!S.sound) return; try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + t); } catch { } }
+
+// ---- Tahta ----
+const bd = $('#board'), cells = [];
+let B = { pos: new Pos(), flip: false }, sel = -1, drag = null, focusI = 60;
+for (let i = 0; i < 64; i++) { const e = document.createElement('button'); e.type = 'button'; e.dataset.i = i; bd.append(e); cells.push(e); }
+bd.insertAdjacentHTML('beforeend', '<svg id="arr" viewBox="0 0 8 8" aria-hidden="true"></svg>');
+const sqAt = i => { if (B.flip) i = 63 - i; return (7 - (i >> 3)) * 16 + (i & 7); };
+const iOf = s => { const i = (7 - (s >> 4)) * 8 + (s & 7); return B.flip ? 63 - i : i; };
+const legal = s => B.can ? B.pos.moves(s) : [];
+// o: {pos, flip, last:[a,b], can:bool, stars:Set, rings:{kare:sınıf}, arrows:[[a,b,renk]], onMove(uci), anim}
+function show(o) { const was = B; B = o; if (sel >= 0 && !(B.can && B.pos.b[sel] && (B.pos.b[sel] & 8) === B.pos.turn)) sel = -1; paint(); if (o.last && o.anim && !(was.last && was.last.join() === o.last.join() && was.pos.fen() === o.pos.fen())) slide(...o.last); }
+function slide(a, b) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const v = cells[iOf(b)].querySelector('svg'); if (!v) return; const x = iOf(a), y = iOf(b);
+  v.animate([{ transform: `translate(${((x & 7) - (y & 7)) * 106}%,${((x >> 3) - (y >> 3)) * 106}%)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+}
+function paint() {
+  const p = B.pos, go = new Set(sel >= 0 ? legal(sel).map(to) : []), chk = p.inCheck() ? p.k[p.turn >> 3] : -1;
+  cells.forEach((e, i) => {
+    const s = sqAt(i), x = p.b[s], st = B.stars && B.stars.has(s);
+    let c = 'sq'; if (!((s >> 4) + (s & 7) & 1)) c += ' d';
+    if (B.last && B.last.includes(s)) c += ' last'; if (s === sel) c += ' sel'; if (s === chk) c += ' chk';
+    if (go.has(s)) c += x || st ? ' go full' : ' go'; if (B.can && x && (x & 8) === p.turn) c += ' mine';
+    if (B.rings && B.rings[s]) c += ' ' + B.rings[s];
+    e.className = c; e.tabIndex = i === focusI ? 0 : -1;
+    const h = (x ? pic(x) : '') + (st ? '<svg class="star" viewBox="0 0 24 24"><use href="#star"/></svg>' : '') + (i % 8 ? '' : `<b class="r">${(s >> 4) + 1}</b>`) + (i > 55 ? `<b class="f">${'abcdefgh'[s & 7]}</b>` : '');
+    if (e._h !== h) e.innerHTML = e._h = h;
+    e.setAttribute('aria-label', sqName(s) + (x ? `, ${x & 8 ? 'siyah' : 'beyaz'} ${ADI[x & 7]}` : ', boş') + (st ? ', yıldız' : ''));
+  });
+  const xy = s => { const i = iOf(s); return [(i & 7) + .5, (i >> 3) + .5]; };
+  $('#arr').innerHTML = (B.arrows || []).map(([a, b, c = '#173a8c']) => {
+    const [x, y] = xy(a), [u, v] = xy(b), l = Math.hypot(u - x, v - y), dx = (u - x) / l, dy = (v - y) / l, ex = u - dx * .34, ey = v - dy * .34;
+    return `<g fill="${c}" stroke="${c}" opacity=".85"><line x1="${x + dx * .25}" y1="${y + dy * .25}" x2="${ex}" y2="${ey}" stroke-width=".15"/><path stroke="none" d="M${u - dx * .05} ${v - dy * .05}L${ex - dy * .24} ${ey + dx * .24}L${ex + dy * .24} ${ey - dx * .24}z"/></g>`;
+  }).join('');
+}
+function tap(s) {
+  if (!B.can) return; const x = B.pos.b[s];
+  if (sel >= 0 && legal(sel).some(m => to(m) === s)) return go(sel, s);
+  sel = x && (x & 8) === B.pos.turn && s !== sel ? s : -1; paint();
+}
+function go(a, b, slideIt = true) {
+  const L = legal(a).filter(m => to(m) === b); if (!L.length) return; sel = -1;
+  const fin = m => { B.dragged = !slideIt; B.onMove(uci(m)); };
+  if (L.length === 1) return fin(L[0]);
+  const d = document.createElement('div'); d.id = 'promo'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Terfi taşını seç');
+  d.innerHTML = [5, 4, 3, 2].map(k => `<button type="button" data-k="${k}" aria-label="${ADI[k]}">${pic(k | B.pos.turn)}</button>`).join('');
+  d.onclick = e => { const k = e.target.closest('button'); d.remove(); k ? fin(L.find(m => promo(m) === +k.dataset.k)) : paint(); e.stopPropagation(); };
+  d.onkeydown = e => { if (e.key === 'Escape') { d.remove(); paint(); } }; bd.append(d); d.querySelector('button').focus();
+}
+bd.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.sq'); if (!c || e.button) return; const s = sqAt(+c.dataset.i), x = B.pos.b[s];
+  if (!B.can || !x || (x & 8) !== B.pos.turn) return;
+  drag = { s, x: e.clientX, y: e.clientY, was: sel === s, on: false, id: e.pointerId };
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on && Math.hypot(dx, dy) > 6) { drag.on = true; sel = drag.s; paint(); cells[iOf(drag.s)].style.zIndex = 4; }
+  if (drag.on) { const v = cells[iOf(drag.s)].querySelector('svg'); if (v) v.style.transform = `translate(${dx}px,${dy}px) scale(1.12)`; }
+});
+let mute = 0;
+const drop = e => {
+  if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.on) return;
+  mute = Date.now(); const c = cells[iOf(d.s)]; c.style.zIndex = ''; const v = c.querySelector('svg'); if (v) v.style.transform = '';
+  const h = e.type === 'pointerup' && document.elementFromPoint(e.clientX, e.clientY)?.closest('.sq'); if (h) { const t = sqAt(+h.dataset.i); if (t !== d.s) go(d.s, t, false); }
+};
+addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+bd.addEventListener('click', e => { const c = e.target.closest('.sq'); if (c && Date.now() - mute > 80) { focusI = +c.dataset.i; tap(sqAt(focusI)); } });
+bd.addEventListener('keydown', e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key]; if (!d || !e.target.closest('.sq')) return; e.preventDefault(); e.stopPropagation();
+  const n = focusI + d; if (n < 0 || n > 63 || Math.abs(d) === 1 && n >> 3 !== focusI >> 3) return; focusI = n; paint(); cells[n].focus();
+});
+
+// ---- Koç: hamle notu ve açıklama ----
+const chance = c => 2 / (1 + Math.exp(-.00368 * Math.max(-1500, Math.min(1500, c)))) - 1;
+const GR = { best: ['En iyi hamle', ''], good: ['İyi hamle', ''], ok: ['Oynanır', ''], in: ['Dikkatsizlik', '?!'], mis: ['Hata', '?'], bl: ['Büyük hata', '??'] };
+const mateN = s => Math.ceil((MATE - Math.abs(s)) / 2);
+const forkAt = (p, s) => { // s karesindeki taş kaç değerli hedefe vuruyor
+  const me = p.b[s] & 8, v = VAL[p.b[s] & 7], o = []; for (let q = 0; q < 120; q++) { if (q & 0x88) continue; const x = p.b[q]; if (x && (x & 8) !== me && (x & 7) > 1 && p.attackers(q, me).includes(s) && ((x & 7) === 6 || VAL[x & 7] > v + 50 || !p.attackers(q, me ^ 8).length)) o.push(q); }
+  return o.length > 1 && p.see(s, me ^ 8) < 90 ? o : [];
+};
+const VAR = [, 'piyona', 'ata', 'file', 'kaleye', 'vezire', 'şaha'];
+function why(p, m) { // hamlenin görünen faydası
+  const t = to(m), f = from(m), k = p.b[f] & 7, us = p.turn, cap = p.b[t] & 7, gain = cap ? p.see(t, us) : 0, risk = p.hanging(us).includes(f);
+  const q = new Pos(p.fen()); q.make(q.find(uci(m))); const st = q.status();
+  if (st === 'mat') return 'Mat!'; if (flag(m) & 2) return 'Şahı güvene alır, kaleyi oyuna sokar.'; if (promo(m)) return 'Piyon terfi eder.';
+  if (gain >= 90) return `Rakipten kârlı biçimde ${ADI[cap]} alır.`;
+  const fk = forkAt(q, t); if (fk.length) return `Çatal: aynı anda ${fk.slice(0, 2).map(s => VAR[q.b[s] & 7]).join(' ve ')} vurur.`;
+  if (cap) return `Taş değişimi: ${ADI[cap]} alır.`;
+  if (risk && !q.hanging(us).includes(t)) return `Tehdit altındaki ${ADI[k]} güvene kaçar.`;
+  if (p.hanging(us).length > q.hanging(us).length) return 'Tehdit altındaki bir taşı korur.';
+  const h = q.hanging(us ^ 8).filter(s => !p.hanging(us ^ 8).includes(s)); if (h.length) return `Rakibin bir taşını tehdit eder (${sqName(h[0])}).`;
+  if (q.inCheck()) return 'Şah çeker.';
+  if (p.full < 15) { if ((k === 2 || k === 3) && f >> 4 === (us ? 7 : 0)) return `Yeni bir taşı, ${k === 2 ? 'atı' : 'fili'} oyuna sokar.`; if (k === 1 && [51, 52, 67, 68].includes(t)) return 'Merkezde yer kazanır.'; }
+  if (k === 4) { let own = 0; for (let r = 0; r < 8; r++) if (q.b[r * 16 + (t & 7)] === (1 | us)) own++; if (!own && (f & 7) !== (t & 7)) return 'Kaleyi açık bir dikeye yerleştirir.'; }
+  if (k === 6 && p.ph < 9) return 'Oyun sonunda şahı etkinleştirir.';
+  return '';
+}
+function judge(G, i) { // i. hamlenin notu
+  const b = G.ev[i], a = G.ev[i + 1]; if (!b || !a) return null;
+  const sg = turnAt(G, i) ? -1 : 1, u = G.mv[i], loss = chance(b.s * sg) - chance(a.s * sg);
+  const g = u === b.m || loss < .02 ? 'best' : loss < .06 ? 'good' : loss < .12 ? 'ok' : loss < .25 ? 'in' : loss < .45 ? 'mis' : 'bl';
+  return { g, loss, acc: Math.max(0, Math.min(100, 103.1668 * Math.exp(-.04354 * Math.max(0, loss) * 50) - 3.1669)) };
+}
+function explain(G, i) {
+  const j = judge(G, i), p = posAt(G, i), b = G.ev[i], a = G.ev[i + 1], us = p.turn, sg = us ? -1 : 1, m = p.find(G.mv[i]), san = tsan(p, m), bad = ['in', 'mis', 'bl'].includes(j.g);
+  let x = [];
+  if (!bad) x.push(why(p, m) || 'Konumunu koruyor.'); else {
+    const q = posAt(G, i + 1), r = a.m && q.find(a.m), bm = p.find(b.m), rs = r && tsan(q, r);
+    const cap = r ? q.b[to(r)] & 7 : 0;
+    if (a.s * sg < -29000) x.push(`Rakip ${rs} ile başlayıp ${mateN(a.s)} hamlede mat edebilir.`);
+    else if (b.s * sg > 29000) x.push(`${mateN(b.s)} hamlede mat fırsatı vardı.`);
+    else if (cap && cap < 6 && q.see(to(r), us ^ 8) >= 90) x.push(`Rakip ${rs} oynayıp ${SENIN[cap]} kazançlı biçimde alabilir.`);
+    else {
+      let fk = []; if (r) { const z = posAt(G, i + 1); z.make(z.find(a.m)); fk = forkAt(z, to(r)).map(s => VAR[z.b[s] & 7]); }
+      const bc = bm ? p.b[to(bm)] & 7 : 0;
+      if (fk.length) x.push(`Rakip ${rs} ile çatal atar: ${fk.slice(0, 2).join(' ve ')} birden vurur.`);
+      else if (bc && p.see(to(bm), us) >= 90) x.push(`Kazanabileceğin bir ${ADI[bc]} vardı.`);
+      else { const z = new Pos(q.fen()), l = []; for (const u of a.pv.slice(0, 3)) { const n = z.find(u); if (!n) break; l.push(tsan(z, n)); z.make(n); } x.push(l.length ? `Rakibin güçlü yanıtı var. Beklenen devam: ${l.join(', ')}.` : 'Konumun zayıfladı.'); }
+    }
+    if (bm && !(G.wait && G.wait === i + 1)) x.push(`Daha iyisi ${tsan(p, bm)}. ${why(p, bm)}`);
+  }
+  return { j, san, bad, text: x.join(' '), best: b.m };
+}
+
+// ---- Oyun ----
+let view = 'oyna', at = null, tok = 0, setup = false, hint = 0, busy = false, flipped = false;
+const SANS = OPENINGS.map(o => o.m.split('|').map(x => x.split(' ')[0]));
+const toUci = L => { const p = new Pos(); return L.map(s => { const m = p.bySan(s); p.make(m); return uci(m); }); };
+const BOOK = SANS.slice(0, 8).map(toUci), OPN = NAMES.map(([n, t]) => [toUci(n.split(' ')).join(' '), t]).sort((a, b) => b[0].length - a[0].length);
+function posAt(G, n) { const p = new Pos(G.start); for (let i = 0; i < n; i++) p.play(G.mv[i]); return p; }
+const G = () => S.game;
+function fresh(o = {}) {
+  let me = o.me || S.col; if (me === 'r') me = Math.random() < .5 ? 'w' : 'b';
+  S.game = { start: o.fen || Chess.START, mv: o.mv || [], ev: [], me, lv: o.fen ? 4 : S.lv, two: !o.fen && S.opp === 'two', drill: o.t || '', dx: o.x || '', ok: -1, end: '' };
+  setup = false; at = null; hint = 0; flipped = false; tok++; save(); draw(); tick();
+}
+const myTurn = p => G().two || (p.turn ? 'b' : 'w') === G().me;
+const turnAt = (g, i) => (g.start.split(' ')[1] === 'b' ? 1 : 0) ^ i & 1 ? 8 : 0;
+const mineAt = i => { const g = G(); return g.two || (turnAt(g, i) ? 'b' : 'w') === g.me; };
+async function evalAt(g, n) { // n. konumun puanı (beyazın gözünden) ve en iyi hamlesi
+  if (g.ev[n]) return; const p = posAt(g, n), st = p.status(), mv = g.mv.slice(0, n), key = mv.join();
+  if (st) { g.ev[n] = { s: st === 'mat' ? p.turn ? MATE : -MATE : 0, m: '', pv: [] }; return; }
+  const r = await ask({ k: 'think', start: g.start, moves: mv, ms: 350 });
+  if (g.mv.slice(0, n).join() === key) g.ev[n] = { s: r.score * (p.turn ? -1 : 1), m: r.move, pv: r.pv.slice(0, 6) }; // bu arada geri alındıysa yazma
+}
+async function tick() {
+  const g = G(), t = ++tok, n = g.mv.length, dead = () => t !== tok || G() !== g;
+  const p = posAt(g, n), st = g.end || p.status(); busy = !st && !myTurn(p); if (view === 'oyna') draw();
+  if (n) { await evalAt(g, n - 1); if (dead()) return; } await evalAt(g, n);
+  if (dead()) return; save();
+  if (st) { if (!g.end) { g.end = st; const won = st === 'mat' && !g.two && !myTurn(p); if (won) { if (g.drill) S.done['d:' + g.drill] = 1; else S.wins[g.lv] = (S.wins[g.lv] || 0) + 1; snd(660, .3); } } busy = false; save(); if (view === 'oyna') draw(); return; }
+  if (myTurn(p)) { busy = false; if (view === 'oyna') draw(); return; }
+  if (S.coach && S.halt && n && g.ok < n) { const j = judge(g, n - 1); if (j && (j.g === 'bl' || j.g === 'mis')) { busy = false; g.wait = n; if (view === 'oyna') draw(); return; } }
+  g.wait = 0; if (view === 'oyna') draw();
+  let u = ''; const t0 = Date.now();
+  if (g.lv > 1 && g.start === Chess.START) { const c = BOOK.filter(b => b.length > n && g.mv.every((x, i) => x === b[i])); if (c.length) u = c[Math.random() * c.length | 0][n]; }
+  u ||= await ask({ k: 'choose', start: g.start, moves: g.mv.slice(), lv: g.lv });
+  await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - t0)))); if (dead()) return;
+  put(u);
+}
+function put(u) { const g = G(), p = posAt(g, g.mv.length), m = p.find(u); if (!m) return; snd(p.b[to(m)] ? 150 : 240); g.mv.push(u); g.ev.length = Math.min(g.ev.length, g.mv.length); hint = 0; at = null; save(); tick(); }
+function back() {
+  const g = G(); if (!g.mv.length) return; g.end = ''; g.wait = 0; g.mv.pop(); if (!g.two) while (g.mv.length && !mineAt(g.mv.length)) g.mv.pop();
+  g.ev.length = Math.min(g.ev.length, g.mv.length + 1); g.ok = -1; at = null; hint = 0; sel = -1; save(); tick();
+}
+const ENDT = { pat: 'Pat: sıradaki tarafın hamlesi yok. Berabere.', yetersiz: 'Mat edecek taş kalmadı. Berabere.', elli: 'Elli hamledir alış ya da piyon sürüşü yok. Berabere.', tekrar: 'Aynı konum üç kez tekrarlandı. Berabere.', terk: 'Oyunu bıraktın. Hatalarına bakıp yeniden dene.' };
+function drawPlay() {
+  const g = G(), n = at ?? g.mv.length, live = n === g.mv.length, p = posAt(g, n), flip = (g.me === 'b' && !g.two) !== flipped, me = !g.end && live && myTurn(p) && !g.wait;
+  const last = n ? [sqOf(g.mv[n - 1]), sqOf(g.mv[n - 1].slice(2))] : null, ev = g.ev[n] || g.ev[n - 1], rings = {}, arrows = [];
+  if (S.threat) { const s = g.two ? p.turn : g.me === 'b' ? 8 : 0; p.hanging(s).forEach(q => rings[q] = 'bad'); p.hanging(s ^ 8).forEach(q => rings[q] = 'good'); }
+  let ex = null; const lastMine = n > 0 && mineAt(n - 1) ? n - 1 : live && n > 1 && !g.two ? n - 2 : -1, xi = live ? lastMine : n - 1;
+  if (xi >= 0 && g.ev[xi] && g.ev[xi + 1] && (S.coach || g.end)) ex = explain(g, xi);
+  if (!live && ex && ex.bad) arrows.push([sqOf(ex.best), sqOf(ex.best.slice(2)), '#1b7f3b']);
+  if (hint && me && g.ev[n]?.m) { const m = g.ev[n].m; rings[sqOf(m)] = 'good'; if (hint > 1) arrows.push([sqOf(m), sqOf(m.slice(2))]); }
+  if (g.wait && live && ex && g.ev[n]?.m) { const m = g.ev[n].m; arrows.push([sqOf(m), sqOf(m.slice(2)), '#cf3520']); }
+  show({ pos: p, flip, last, can: me, rings, arrows, onMove: put, anim: !B.dragged });
+  // üst şerit
+  const cnt = x => { let c = 0; for (const y of p.b) if (y === x) c++; return c; }; let mat = 0; for (let k = 1; k < 6; k++) mat += [0, 1, 3, 3, 5, 9][k] * (cnt(k) - cnt(k | 8));
+  const nm = [...g.mv].length && g.start === Chess.START ? OPN.find(([o]) => (g.mv.join(' ') + ' ').startsWith(o + ' ')) : 0;
+  $('#top').innerHTML = `<span>${g.two ? 'İki kişilik oyun' : g.drill ? esc(g.drill) : 'Rakip: ' + LV[g.lv][0]}</span>${nm ? `<span class="sm">${nm[1]}</span>` : ''}<span>${mat ? (mat > 0 ? 'Beyaz' : 'Siyah') + ' +' + Math.abs(mat) : 'Taşlar eşit'}</span>`;
+  $('#bar').hidden = !S.coach && !g.end; if (ev) { const w = 50 + 50 * chance(ev.s); $('#bar i').style.height = w + '%'; $('#bar').className = flip ? 'flip' : ''; $('#bar').setAttribute('aria-label', `Beyazın durumu yüzde ${Math.round(w)}`); }
+  $('#tools').innerHTML = `<button class="btn" data-a="back" ${g.mv.length ? '' : 'disabled'}>Geri al</button><button class="btn" data-a="hint" ${me ? '' : 'disabled'}>${hint === 1 ? 'Hamleyi göster' : 'İpucu'}</button><button class="btn ${S.threat ? 'on' : ''}" data-a="threat" aria-pressed="${S.threat}">Tehditler</button><button class="btn" data-a="flip">Çevir</button><button class="btn" data-a="new">Yeni oyun</button>`;
+  // koç kutusu
+  let h = '', x = '', bt = '', oops = false;
+  if (g.end && live) {
+    const lost = p.turn; h = g.end === 'mat' ? g.two ? `Mat! ${lost ? 'Beyaz' : 'Siyah'} kazandı` : (lost ? 'w' : 'b') === g.me ? 'Mat! Kazandın' : 'Mat oldun' : g.end === 'terk' ? 'Oyun bitti' : 'Berabere';
+    x = g.end === 'mat' ? !g.two && (lost ? 'w' : 'b') === g.me ? g.drill ? 'Bu alıştırmayı tamamladın.' : g.lv < 5 && S.wins[g.lv] > 1 ? `Bu seviyeyi ${S.wins[g.lv]} kez yendin. Sıradaki: ${LV[g.lv + 1][0]}.` : 'Aşağıda hamlelerinin dökümü var.' : 'Aşağıdaki grafikten dönüm noktalarını incele.' : ENDT[g.end];
+    bt = g.drill ? `<button class="btn main" data-a="again">Yeniden dene</button>` : `<button class="btn main" data-a="nexterr">Hatalara bak</button><button class="btn" data-a="new">Yeni oyun</button>`;
+  } else if (ex && !(hint && me)) {
+    oops = ex.bad; h = `${ex.san}: ${GR[ex.j.g][0].toLocaleLowerCase('tr')}`; x = ex.text;
+    if (g.wait && live) bt = '<button class="btn main" data-a="back">Geri al, yeniden dene</button><button class="btn" data-a="cont">Böyle devam et</button>';
+    else if (!live) bt = `<button class="btn" data-a="nexterr">Sonraki hata</button><button class="btn" data-a="live">Son konuma dön</button>`;
+  } else if (hint && me) {
+    const b = g.ev[n]; if (!b) { h = 'Düşünüyorum'; x = 'Birazdan ipucu hazır.'; }
+    else { const m = p.find(b.m), y = why(p, m); h = hint > 1 ? tsan(p, m) : 'Şu taşı düşün: ' + ADI[p.b[from(m)] & 7]; x = hint > 1 ? y || 'Konumunu iyileştiren en sağlam hamle.' : 'İşaretli taş için en iyi kareyi bul. Bulamazsan hamleyi göster.'; }
+  } else if (!live) { h = 'Geçmiş konum'; x = 'Hamle listesinden gezinebilirsin.'; bt = '<button class="btn" data-a="live">Son konuma dön</button>'; }
+  else if (busy) { h = 'Rakip düşünüyor'; x = g.mv.length ? '' : 'İlk hamle beyazın.'; }
+  else { h = g.mv.length ? 'Sıra sende' : g.drill ? 'Bu konumu kazan' : 'İlk hamle senin'; x = g.dx || (g.mv.length ? 'Oynamadan önce bak: rakip ne tehdit ediyor? Hangi taşın korunmuyor?' : 'Merkeze bir piyon sür, atlarını ve fillerini çıkar, sonra rok yap.'); }
+  const mk = i => { const j = S.coach || g.end ? judge(g, i) : null; return j && GR[j.g][1] ? `<em>${GR[j.g][1]}</em>` : ''; };
+  let mv = ''; const q = new Pos(g.start); g.mv.forEach((u, i) => { const m = q.find(u); if (!i && q.turn) mv += `<span class="muted">1.</span><span></span>`; if (!q.turn) mv += `<span class="muted">${q.full}.</span>`; mv += `<button type="button" data-ply="${i + 1}" class="${i + 1 === n ? 'cur' : ''}">${tsan(q, m)}${mk(i)}</button>`; q.make(m); });
+  let rep = '';
+  if (g.end && g.mv.length > 1) {
+    const J = g.mv.map((_, i) => mineAt(i) ? judge(g, i) : null).filter(Boolean), c = k => J.filter(j => j.g === k).length, ac = J.length ? Math.round(J.reduce((s, j) => s + j.acc, 0) / J.length) : 0;
+    rep = `<div class="big"><div><strong>%${ac}</strong>isabet</div><div><strong>${c('best')}</strong>en iyi</div><div><strong>${c('in')}</strong>dikkatsizlik</div><div><strong>${c('mis') + c('bl')}</strong>hata</div></div><svg id="graph" preserveAspectRatio="none" role="img" aria-label="Oyun boyunca üstünlük grafiği"></svg><p class="muted sm">Beyaz alan yükseldikçe beyaz üstündür. O ana gitmek için grafiğe dokun.</p>`;
+  }
+  $('#panel').innerHTML = setup ? form() : `<div id="coach" class="${oops ? 'oops' : ''}"><h3>${h}</h3><p>${x}</p>${bt ? `<div class="row">${bt}</div>` : ''}</div>${rep}
+   <div>${mv ? `<div id="moves">${mv}</div>` : '<p class="muted">Hamleler burada listelenecek. Harfler: Ş şah, V vezir, K kale, F fil, A at.</p>'}</div>
+   <div class="row">${g.mv.length ? '<button class="btn" data-a="copy">PGN kopyala</button>' : ''}${g.end || !g.mv.length || g.two ? '' : '<button class="btn" data-a="quit">Oyunu bırak</button>'}</div>${opts()}`;
+  const cur = $('#moves .cur'); if (cur) $('#moves').scrollTop = cur.offsetTop - $('#moves').offsetTop - 80;
+  if ($('#graph')) { const N = g.mv.length, y = i => (50 - 50 * chance((g.ev[i] || g.ev[i - 1] || { s: 0 }).s)); let d = 'M0 100'; for (let i = 0; i <= N; i++) d += `L${i / N * 100} ${y(i).toFixed(1)}`; const v = $('#graph'); v.setAttribute('viewBox', '0 0 100 100'); v.innerHTML = `<path fill="#fff" d="${d}L100 100z"/><path d="M0 50H100M${n / N * 100} 0V100" stroke="#cf3520" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`; v.onclick = e => { const r = v.getBoundingClientRect(); at = Math.round((e.clientX - r.left) / r.width * N); if (at === N) at = null; draw(); }; }
+}
+const tog = (k, t) => `<label class="tog"><input type="checkbox" id="o-${k}" data-opt="${k}" ${S[k] ? 'checked' : ''}><span>${t}</span></label>`;
+const opts = () => `<div>${tog('coach', 'Koç her hamlemi açıklasın')}${S.coach ? tog('halt', 'Hata yapınca rakip beklesin, geri alabileyim') : ''}${tog('sound', 'Hamle sesi')}</div>`;
+const pick = (k, L) => `<div class="pick">${L.map(([v, t, d]) => `<label><input type="radio" name="${k}" id="n-${k}-${v}" data-set="${k}" value="${v}" ${String(S[k]) === String(v) ? 'checked' : ''}><b>${t}</b>${d ? `<small class="muted">${d}</small>` : ''}</label>`).join('')}</div>`;
+const form = () => `<h2>Yeni oyun</h2><fieldset><legend>Rakip</legend>${pick('opp', [['pc', 'Bilgisayar'], ['two', 'İki kişi, aynı tahta']])}</fieldset>${S.opp === 'pc' ? `<fieldset><legend>Zorluk</legend>${pick('lv', LV.map((l, i) => [i, l[0], l[1] + (S.wins[i] ? `. ${S.wins[i]} galibiyet` : '')]))}</fieldset><fieldset><legend>Rengin</legend>${pick('col', [['w', 'Beyaz'], ['b', 'Siyah'], ['r', 'Rastgele']])}</fieldset>` : ''}<div class="row"><button class="btn main" data-a="start">Oyunu başlat</button><button class="btn" data-a="cancel">Vazgeç</button></div>`;
+function pgn() { const g = G(), p = new Pos(g.start); let o = g.start === Chess.START ? '' : `[SetUp "1"]\n[FEN "${g.start}"]\n\n`; g.mv.forEach((u, i) => { const m = p.find(u); if (!p.turn) o += p.full + '. '; else if (!i) o += p.full + '... '; o += p.san(m) + ' '; p.make(m); }); return o + (g.end === 'mat' ? p.turn ? '1-0' : '0-1' : g.end === 'terk' ? g.me === 'w' ? '0-1' : '1-0' : g.end ? '1/2-1/2' : '*'); }
+
+// ---- Dersler ----
+let L = null; // {i, k, pos, stars, n, msg, st}
+const okDot = v => `<svg class="dot ${v ? 'ok' : ''}" viewBox="0 0 16 16" role="img" aria-label="${v ? 'tamam' : 'yapılmadı'}"><path d="M2 8l4 4 8-9"/></svg>`;
+function lesson(i, k = 0) { const s = LESSONS[i].steps[k]; L = { i, k, pos: new Pos(s.fen), n: 0, st: '', msg: '', hint: 0, stars: s.yildiz ? new Set(s.yildiz.split(' ').map(sqOf)) : null }; sel = -1; draw(); }
+function lessonMove(u) {
+  const c = L, s = LESSONS[c.i].steps[c.k], p = c.pos, m = p.find(u); if (!m) return; c.last = [from(m), to(m)]; c.hint = 0;
+  const win = () => { c.st = 'ok'; c.msg = s.son || 'Doğru!'; snd(560, .15); if (c.k === LESSONS[c.i].steps.length - 1) { S.done[LESSONS[c.i].t] = 1; save(); } };
+  const no = () => { p.undo(); c.last = null; c.st = 'no'; c.msg = s.yok || 'Bu değil. Bir daha düşün.'; snd(110, .15); };
+  if (c.stars) { p.make(m); c.pos = new Pos(p.fen().replace(' b ', ' w ')); snd(c.stars.delete(to(m)) ? 420 : 240); c.n++; if (!c.stars.size) { win(); c.msg = `Hepsini ${c.n} hamlede topladın.`; } else c.msg = ''; return draw(); }
+  p.make(m);
+  if (s.mat) { p.status() === 'mat' ? win() : no(); return draw(); }
+  const q = s.hamle.split(' '); if (!q[c.n].split('|').includes(u)) { no(); return draw(); }
+  c.n++; c.st = ''; c.msg = ''; if (c.n >= q.length) { win(); return draw(); }
+  snd(); c.wait = 1; draw(); setTimeout(() => { if (L !== c) return; const r = p.find(q[c.n++]); c.last = [from(r), to(r)]; p.make(r); c.wait = 0; c.msg = 'Güzel, devam et.'; snd(180); if (view === 'dersler') draw(); }, 550);
+}
+function drawLessons() {
+  $('#bar').hidden = true;
+  if (!L) { const i = LESSONS.findIndex(l => !S.done[l.t]); const s = LESSONS[Math.max(0, i)].steps[0]; show({ pos: new Pos(s.fen), stars: s.yildiz ? new Set(s.yildiz.split(' ').map(sqOf)) : null }); $('#top').innerHTML = '<span>Sıradaki ders: ' + LESSONS[Math.max(0, i)].t + '</span>'; $('#tools').innerHTML = `<button class="btn main" data-les="${Math.max(0, i)}">Derse başla</button>`;
+    const n = LESSONS.filter(l => S.done[l.t]).length; let g = '';
+    $('#panel').innerHTML = `<h2>Dersler</h2><div><p class="sm muted" style="margin-bottom:6px">${LESSONS.length} dersin ${n} tanesi tamam</p><div class="prog"><i style="width:${n / LESSONS.length * 100}%"></i></div></div>${['Taşlar', 'Kurallar', 'Taktikler', 'Oyun sonu'].map(g => `<div><h3 style="margin-bottom:8px">${g}</h3><div class="list">${LESSONS.map((l, i) => l.g === g ? `<button type="button" data-les="${i}">${okDot(S.done[l.t])}<span>${l.t}<small>${l.s}</small></span></button>` : '').join('')}</div></div>`).join('')}<div><h3 style="margin-bottom:8px">Bilgisayara karşı bitir</h3><div class="list">${DRILLS.map((d, i) => `<button type="button" data-drill="${i}">${okDot(S.done['d:' + d.t])}<span>${d.t}<small>${d.x}</small></span></button>`).join('')}</div></div>`; return; }
+  const l = LESSONS[L.i], s = l.steps[L.k], ok = L.st === 'ok', arrows = [], rings = {};
+  if (L.hint) { const u = s.hamle ? s.hamle.split(' ')[L.n].split('|')[0] : uci(L.pos.moves().find(m => { L.pos.make(m); const r = L.pos.status() === 'mat'; L.pos.undo(); return r; })); rings[sqOf(u)] = 'good'; if (L.hint > 1) arrows.push([sqOf(u), sqOf(u.slice(2))]); }
+  show({ pos: L.pos, last: L.last, stars: L.stars, can: !ok && !L.wait, arrows, rings, onMove: lessonMove, anim: !B.dragged });
+  $('#top').innerHTML = `<span>${l.t}</span><span>${l.steps.length > 1 ? `Adım ${L.k + 1} / ${l.steps.length}` : ''}</span>`;
+  $('#tools').innerHTML = `<button class="btn" data-a="lreset">Baştan al</button>${L.stars ? '' : `<button class="btn" data-a="lhint" ${ok || L.wait ? 'disabled' : ''}>${L.hint === 1 ? 'Hamleyi göster' : 'İpucu'}</button>`}`;
+  $('#panel').innerHTML = `<h2>${l.t}</h2><p>${s.x}</p><div id="coach" class="${L.st === 'no' ? 'oops' : ''}"><h3>${ok ? 'Tamam' : L.st === 'no' ? 'Olmadı' : 'Beyaz oynuyor'}</h3><p>${L.hint > 1 && s.hamle ? `Aranan hamle: ${tsan(L.pos, L.pos.find(s.hamle.split(' ')[L.n].split('|')[0]))}` : L.msg || (L.stars ? 'Taşa dokun, sonra gideceği kareye dokun ya da sürükle.' : 'Hamleni tahtada yap.')}</p>${ok ? `<div class="row"><button class="btn main" data-a="lnext">${L.k < l.steps.length - 1 ? 'Sonraki adım' : L.i < LESSONS.length - 1 ? 'Sonraki ders: ' + LESSONS[L.i + 1].t : 'Derslere dön'}</button></div>` : ''}</div><div><button class="btn" data-a="lall">Tüm dersler</button></div>`;
+}
+
+// ---- Bulmacalar ----
+const PT = { m1: '1 hamlede mat', m2: '2 hamlede mat', m3: '3 hamlede mat', t: 'Taş kazan' }, ptOf = z => z[2][0] === 't' ? 't' : z[2]; let Z = null, streak = 0;
+function puzzle(i) {
+  const P = PUZZLES.map((z, i) => i).filter(i => ptOf(PUZZLES[i]) === S.ptype); if (i === undefined) { const c = Z ? P.indexOf(Z.i) : -1, o = P.slice(c + 1).concat(P.slice(0, c + 1)); i = o.find(i => S.puz[i] !== 1 && (!Z || i !== Z.i)) ?? o[0]; }
+  Z = { i, pos: new Pos(PUZZLES[i][0]), q: PUZZLES[i][1].split(' '), n: 0, st: '', miss: false, hint: 0 }; Z.side = Z.pos.turn; sel = -1;
+}
+function puzMove(u) {
+  const c = Z, p = c.pos, m = p.find(u); if (!m) return; const san = tsan(p, m); p.make(m); const mate = p.status() === 'mat'; c.hint = 0;
+  if (u !== c.q[c.n] && !mate) { p.undo(); c.st = 'no'; c.msg = `${san} çözüm değil.` + (S.ptype === 't' ? ' Daha çok kazandıran bir hamle var.' : ' Şahın kaçabildiği bir yol kalıyor ya da mat gecikiyor.'); if (!c.miss) streak = 0; c.miss = true; snd(110, .15); return draw(); }
+  c.last = [from(m), to(m)]; c.n++; c.st = ''; c.msg = '';
+  if (mate || c.n >= c.q.length) { c.st = 'ok'; c.msg = mate ? `${san} mat!` : `${san} ile taş kazandın.`; if (!c.miss) streak++; S.puz[c.i] = c.miss && S.puz[c.i] !== 1 ? 2 : 1; save(); snd(560, .15); return draw(); }
+  snd(); c.wait = 1; draw(); setTimeout(() => { if (Z !== c) return; const r = p.find(c.q[c.n++]); c.last = [from(r), to(r)]; p.make(r); c.wait = 0; c.msg = 'Doğru, devam et.'; snd(180); if (view === 'bulmacalar') draw(); }, 550);
+}
+function drawPuz() {
+  $('#bar').hidden = true; if (!Z) puzzle(); const ok = Z.st === 'ok', arrows = [], rings = {}, u = Z.q[Z.n];
+  if (Z.hint && u) { rings[sqOf(u)] = 'good'; if (Z.hint > 1) arrows.push([sqOf(u), sqOf(u.slice(2))]); }
+  show({ pos: Z.pos, flip: !!Z.side, last: Z.last, can: !ok && !Z.wait, arrows, rings, onMove: puzMove, anim: !B.dragged });
+  const T = Object.keys(PT).map(k => { const a = PUZZLES.map((z, i) => i).filter(i => ptOf(PUZZLES[i]) === k); return [k, PT[k], a.length, a.filter(i => S.puz[i]).length]; }).filter(t => t[2]);
+  $('#top').innerHTML = `<span>${Z.side ? 'Siyah' : 'Beyaz'} oynar: ${PT[S.ptype].toLocaleLowerCase('tr')}</span><span>${streak ? `Üst üste ${streak} doğru` : ''}</span>`;
+  $('#tools').innerHTML = `<button class="btn" data-a="zhint" ${ok || Z.wait ? 'disabled' : ''}>${Z.hint === 1 ? 'Hamleyi göster' : 'İpucu'}</button><button class="btn" data-a="zreset">Baştan al</button><button class="btn" data-a="znext">${ok ? 'Sonraki' : 'Atla'}</button>`;
+  $('#panel').innerHTML = `<h2>Bulmacalar</h2><fieldset><legend>Tür</legend>${pick('ptype', T.map(t => [t[0], t[1], `${t[2]} sorudan ${t[3]} çözüldü`]))}</fieldset><div id="coach" class="${Z.st === 'no' ? 'oops' : ''}"><h3>${ok ? 'Çözdün' : Z.st === 'no' ? 'Bir daha dene' : `${Z.side ? 'Siyahla' : 'Beyazla'} oynuyorsun`}</h3><p>${Z.hint > 1 && u ? `Çözüm hamlesi: ${tsan(Z.pos, Z.pos.find(u))}` : Z.msg || (S.ptype === 't' ? 'Önce şah çeken ve taş alan hamlelere bak, sonra tehditlere.' : 'Şah çeken hamleleri say. Her birinde şah nereye kaçabilir?')}</p>${ok ? '<div class="row"><button class="btn main" data-a="znext">Sonraki bulmaca</button></div>' : ''}</div>`;
+}
+
+// ---- Açılışlar ----
+let O = null;
+function opening(i, quiz = false) { const o = OPENINGS[i]; O = { i, quiz, n: 0, msg: '', st: '', L: o.m.split('|').map(x => { const k = x.indexOf(' '); return [x.slice(0, k), x.slice(k + 1)]; }), u: toUci(SANS[i]) }; sel = -1; if (quiz) autoO(); draw(); }
+const oMine = () => (O.n % 2 ? 'b' : 'w') === OPENINGS[O.i].c;
+function autoO() { const c = O; if (c.n < c.u.length && !oMine()) { c.wait = 1; setTimeout(() => { if (O !== c) return; c.n++; c.wait = 0; snd(180); if (c.n >= c.u.length) doneO(); if (view === 'acilislar') draw(); }, 500); } }
+function doneO() { O.st = 'ok'; S.open[OPENINGS[O.i].t] = 1; save(); snd(560, .15); }
+function openMove(u) { const c = O; if (u !== c.u[c.n]) { c.st = 'no'; const p = new Pos(); for (let i = 0; i < c.n; i++) p.play(c.u[i]); c.msg = `Bu açılışta başka bir hamle var. Düşünce: ${c.L[c.n][1]}`; snd(110, .15); return draw(); } c.n++; c.st = ''; c.msg = ''; c.hint = 0; snd(); if (c.n >= c.u.length) doneO(); else if (c.quiz) autoO(); draw(); }
+function drawOpen() {
+  $('#bar').hidden = true;
+  if (!O) { const p = new Pos(); toUci(SANS[0]).slice(0, 5).forEach(u => p.play(u)); show({ pos: p }); $('#top').innerHTML = '<span>İtalyan Açılışı</span>'; $('#tools').innerHTML = '<button class="btn main" data-open="0">Bu açılışı öğren</button>';
+    $('#panel').innerHTML = `<h2>Açılışlar</h2><p>Önce hamleleri nedenleriyle izle, sonra ezberden oyna.</p>${[['w', 'Beyazla'], ['b', 'Siyahla']].map(([c, t]) => `<div><h3 style="margin-bottom:8px">${t}</h3><div class="list">${OPENINGS.map((o, i) => o.c === c ? `<button type="button" data-open="${i}">${okDot(S.open[o.t])}<span>${o.t}<small>${o.s}</small></span></button>` : '').join('')}</div></div>`).join('')}`; return; }
+  const o = OPENINGS[O.i], p = new Pos(), sans = []; for (let i = 0; i < O.n; i++) { sans.push(tsan(p, p.find(O.u[i]))); p.play(O.u[i]); }
+  const end = O.n >= O.u.length, l = O.n ? O.u[O.n - 1] : '', nx = O.u[O.n], arrows = [], rings = {};
+  if (O.quiz && O.hint && nx) { rings[sqOf(nx)] = 'good'; if (O.hint > 1) arrows.push([sqOf(nx), sqOf(nx.slice(2))]); }
+  show({ pos: p, flip: o.c === 'b', last: l ? [sqOf(l), sqOf(l.slice(2))] : null, can: O.quiz && !end && !O.wait && oMine(), arrows, rings, onMove: openMove, anim: !B.dragged });
+  $('#top').innerHTML = `<span>${o.t}</span><span>${O.n} / ${O.u.length}</span>`;
+  $('#tools').innerHTML = O.quiz ? `<button class="btn" data-a="ohint" ${end || O.wait ? 'disabled' : ''}>${O.hint === 1 ? 'Hamleyi göster' : 'İpucu'}</button><button class="btn" data-a="oquiz">Baştan al</button><button class="btn" data-a="owatch">İzlemeye dön</button>` : `<button class="btn" data-a="oprev" ${O.n ? '' : 'disabled'}>Geri</button><button class="btn main" data-a="onext" ${end ? 'disabled' : ''}>İleri</button><button class="btn" data-a="oquiz">Ezberden oyna</button>`;
+  let h, x, bt = '';
+  if (O.quiz) { h = end ? 'Ezberledin' : O.st === 'no' ? 'Olmadı' : 'Hamleni yap'; x = end ? 'Bütün hamleleri buldun. Şimdi bu konumdan oyuna devam edebilirsin.' : O.msg || (O.n ? O.L[O.n - 1][1] : 'Açılışın ilk hamlesini oyna.'); }
+  else { h = O.n ? sans[O.n - 1] : o.s; x = O.n ? O.L[O.n - 1][1] : 'İleri düğmesiyle hamle hamle izle.'; }
+  if (end) bt = `<div class="row">${O.quiz ? '' : '<button class="btn main" data-a="oquiz">Ezberden oyna</button>'}<button class="btn" data-a="oplay">Buradan bilgisayarla oyna</button></div>`;
+  let ls = ''; sans.forEach((s, i) => ls += (i % 2 ? '' : `<b>${i / 2 + 1}.</b> `) + s + ' ');
+  $('#panel').innerHTML = `<h2>${o.t}</h2><div id="coach" class="${O.st === 'no' ? 'oops' : ''}"><h3>${h}</h3><p>${x}</p>${bt}</div><p>${ls}</p><div><button class="btn" data-a="oall">Tüm açılışlar</button></div>`;
+}
+
+// ---- Yönlendirme ----
+const VIEWS = { oyna: drawPlay, dersler: drawLessons, bulmacalar: drawPuz, acilislar: drawOpen };
+function draw() { const f = document.activeElement?.id, a = document.activeElement?.dataset?.a; VIEWS[view](); B.dragged = false; if (document.activeElement === document.body) { const e = f && document.getElementById(f) || a && $(`[data-a=${a}]`); e && e.focus({ preventScroll: true }); } }
+function route() { const h = location.hash.slice(1); view = VIEWS[h] ? h : 'oyna'; document.querySelectorAll('nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); sel = -1; $('#promo')?.remove(); draw(); }
+const openView = v => { if (location.hash === '#' + v) route(); else location.hash = v; };
+const ACT = {
+  back, hint() { hint = Math.min(2, hint + 1); }, threat() { S.threat = !S.threat; save(); }, flip() { flipped = !flipped; }, new() { setup = true; }, start() { fresh(); }, cancel() { setup = false; },
+  cont() { const g = G(); g.ok = g.mv.length; g.wait = 0; tick(); }, live() { at = null; }, again() { fresh(DRILLS.find(d => d.t === G().drill)); },
+  quit() { G().end = 'terk'; tok++; busy = false; G().wait = 0; save(); tick(); },
+  nexterr() { const g = G(), n = at === null || at >= g.mv.length ? 0 : at, bad = g.mv.map((_, i) => i).filter(i => mineAt(i) && ['in', 'mis', 'bl'].includes(judge(g, i)?.g)); const i = bad.find(i => i + 1 > n); at = i === undefined ? null : i + 1; if (!bad.length) flash('Kayda değer hata yok'); else if (i === undefined) flash('Başka hata yok'); },
+  copy() { navigator.clipboard?.writeText(pgn()).then(() => flash('Kopyalandı'), () => flash('Kopyalanamadı')); },
+  lreset() { lesson(L.i, L.k); }, lhint() { L.hint = Math.min(2, L.hint + 1); }, lall() { L = null; }, lnext() { const l = LESSONS[L.i]; if (L.k < l.steps.length - 1) lesson(L.i, L.k + 1); else if (L.i < LESSONS.length - 1) lesson(L.i + 1); else L = null; },
+  zhint() { Z.hint = Math.min(2, Z.hint + 1); if (Z.hint > 1) { Z.miss = true; streak = 0; } }, zreset() { const m = Z.miss; puzzle(Z.i); Z.miss = m; }, znext() { puzzle(); },
+  onext() { O.n++; snd(); if (O.n > O.u.length) O.n = O.u.length; }, oprev() { O.n--; }, oquiz() { opening(O.i, true); }, owatch() { opening(O.i); }, oall() { O = null; }, ohint() { O.hint = Math.min(2, (O.hint || 0) + 1); },
+  oplay() { const o = O, two = S.opp; S.opp = 'pc'; fresh({ me: OPENINGS[o.i].c, mv: o.u.slice() }); S.opp = two; save(); openView('oyna'); }
+};
+function flash(t) { setTimeout(() => { const b = $('[data-a=copy]') || $('[data-a=nexterr]'); if (t[0] === 'K' && t[1] === 'o') { if (b) { b.textContent = t; setTimeout(() => b.isConnected && (b.textContent = 'PGN kopyala'), 1500); } } else { const p = $('#coach p'); if (p) p.textContent = t + '. ' + p.textContent; } }); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#board')) return; const d = b.dataset;
+  if (d.a) { ACT[d.a](); draw(); } else if (d.ply) { at = +d.ply === G().mv.length ? null : +d.ply; draw(); }
+  else if (d.les) { lesson(+d.les); scrollUp(); } else if (d.open) { opening(+d.open); scrollUp(); } else if (d.drill) { const two = S.opp; fresh({ ...DRILLS[+d.drill], me: 'w' }); S.opp = two; openView('oyna'); scrollUp(); }
+});
+const scrollUp = () => scrollTo({ top: 0 });
+document.addEventListener('change', e => { const d = e.target.dataset; if (d.opt) { S[d.opt] = e.target.checked; save(); draw(); if (d.opt === 'halt' || d.opt === 'coach') if (G().wait) ACT.cont(); } else if (d.set) { S[d.set] = d.set === 'lv' ? +e.target.value : e.target.value; save(); if (d.set === 'ptype') { Z = null; } draw(); } });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,#promo') || e.metaKey || e.ctrlKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; const r = e.key === 'ArrowRight';
+  if (view === 'oyna') { const n = G().mv.length, a = Math.max(0, Math.min(n, (at ?? n) + (r ? 1 : -1))); at = a === n ? null : a; draw(); } else if (view === 'acilislar' && O && !O.quiz) { O.n = Math.max(0, Math.min(O.u.length, O.n + (r ? 1 : -1))); draw(); }
+});
+addEventListener('hashchange', route);
+function boot(d) {
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { }
+  if (d && d.S) Object.assign(S, d.S);
+  if (S.game) route(), tick(); else { fresh(); route(); }
+}
+window.claude?.hot?.snapshot(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>
