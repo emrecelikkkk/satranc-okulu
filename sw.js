@@ -1,7 +1,7 @@
 // İnternetsiz çalışma: dosyalar kurulumda saklanır; sayfa internet varsa yenilenir.
-const C = 'satranc-okulu-1';
-const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', ...['young-serif-latin-400', 'young-serif-latin-ext-400', 'figtree-latin-wght', 'figtree-latin-ext-wght'].map(f => `fonts/${f}-normal.woff2`)];
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+const C = 'satranc-okulu-2';
+const FILES = ['./', 'manifest.webmanifest', 'bulmacalar.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', ...['young-serif-latin-400', 'young-serif-latin-ext-400', 'figtree-latin-wght', 'figtree-latin-ext-wght'].map(f => `fonts/${f}-normal.woff2`)];
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 // Aynı adresteki başka uygulamaların önbelleğine dokunma
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('satranc-okulu-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
