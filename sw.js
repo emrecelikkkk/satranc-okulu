@@ -1,5 +1,5 @@
 // İnternetsiz çalışma: dosyalar kurulumda saklanır; sayfa internet varsa yenilenir.
-const C = 'satranc-okulu-3';
+const C = 'satranc-okulu-4';
 const FILES = ['./', 'manifest.webmanifest', 'bulmacalar.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', ...['young-serif-latin-400', 'young-serif-latin-ext-400', 'figtree-latin-wght', 'figtree-latin-ext-wght'].map(f => `fonts/${f}-normal.woff2`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 // Aynı adresteki başka uygulamaların önbelleğine dokunma

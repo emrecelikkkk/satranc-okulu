@@ -42,6 +42,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1240px;
 .sq svg{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none}
 .sq.up use{transform:rotate(180deg);transform-origin:22.5px 22.5px}.sq.up .star use{transform:none}
 #far{rotate:180deg;background:var(--cob);color:#fff;border-radius:10px;padding:8px 14px;margin-bottom:6px;height:78px;overflow:hidden;font-size:15px;line-height:1.35}#far b{display:block;font-size:17px}
+#far{pointer-events:none}.key{display:grid;grid-template-columns:repeat(6,1fr);background:var(--sqD);border-radius:8px;padding:8px 4px;color:#10204d;font-size:14px;font-weight:600;text-align:center}.key svg{display:block;width:36px;height:36px;margin:auto}
 #promo.up{rotate:180deg}
 .sq.mine{touch-action:none}
 .sq.last{background:#f4d9a0}.sq.d.last{background:#d8b260}
@@ -594,7 +595,18 @@ const TR = ' AFKVŞ', tsan = (p, m) => p.san(m, TR);
 const ADI = ['', 'piyon', 'at', 'fil', 'kale', 'vezir', 'şah'];
 const SENIN = ['', 'piyonunu', 'atını', 'filini', 'kaleni', 'vezirini'], ONUN = ['', 'piyonu', 'atı', 'fili', 'kaleyi', 'veziri'];
 const LV = [['Çırak', 'Sık hata yapar, taş kaptırır'], ['Acemi', 'Basit tehditleri görür'], ['Orta', 'Taşını kolay vermez'], ['İyi', 'Kısa taktikleri kaçırmaz'], ['Güçlü', 'Birkaç hamle ileriyi hesaplar'], ['Usta', 'Tüm gücüyle düşünür']];
-const pic = p => `<svg viewBox="0 0 45 45" aria-hidden="true"><use href="#${p & 8 ? 'b' : 'w'}${' PNBRQK'[p & 7]}"/></svg>`;
+// Yuvarlak takım: tepeden bakış, 180 derece dönünce aynı görünür. a = gövde, i = iç çizgi rengi
+const C8 = f => [0, 45, 90, 135, 180, 225, 270, 315].map(f).join('');
+const ROUND = {
+  P: i => `<circle cx="22.5" cy="22.5" r="9.5"/><circle cx="22.5" cy="22.5" r="4" fill="none" stroke="${i}"/>`,
+  R: i => `<path d="M7 7h9v4h4V7h5v4h4V7h9v9h-4v4h4v5h-4v4h4v9h-9v-4h-4v4h-5v-4h-4v4H7v-9h4v-4H7v-5h4v-4H7z"/><rect x="16.500" y="16.500" width="12" height="12" fill="none" stroke="${i}" stroke-width="2"/>`,
+  B: i => `<path d="M7 38C4 22 22 4 38 7C41 23 23 41 7 38z"/><path d="M14 31L31 14M16.500 19.500l9 9M19.500 16.500l9 9" fill="none" stroke="${i}" stroke-width="2.200"/>`,
+  N: i => `<path d="M31 22.500C32 13 28 7 21 6L18 2.500 16 7.500C11 10 7 15 5.500 19.500L9 23.500 16.500 20C18 21 16 21.500 14 22.500C13 32 17 38 24 39L27 42.500 29 37.500C34 35 38 30 39.500 25.500L36 21.500 28.500 25C27 24 29 23.500 31 22.500z"/><g fill="${i}" stroke="none"><circle cx="16.500" cy="13" r="1.900"/><circle cx="28.500" cy="32" r="1.900"/></g>`,
+  Q: i => `<path d="M22.500 9L25.800 14.500 32 13 30.500 19.200 36 22.500 30.500 25.800 32 32 25.800 30.500 22.500 36 19.200 30.500 13 32 14.500 25.800 9 22.500 14.500 19.200 13 13 19.200 14.500z"/>${C8(d => `<circle cx="22.5" cy="6.500" r="3.200" transform="rotate(${d} 22.5 22.5)"/>`)}<circle cx="22.5" cy="22.5" r="4" fill="${i}" stroke="none"/>`,
+  K: i => `<circle cx="22.5" cy="22.5" r="18.500"/><path d="M19 10h7v9h9v7h-9v9h-7v-9h-9v-7h9z" fill="${i}" stroke="none"/>`
+};
+document.querySelector('body > svg').insertAdjacentHTML('beforeend', ['w', 'b'].map(c => Object.entries(ROUND).map(([k, f]) => `<symbol id="r${c}${k}" viewBox="0 0 45 45"><g fill="${c === 'w' ? '#fff' : '#111'}" stroke="#111" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${f(c === 'w' ? '#111' : '#fff')}</g></symbol>`).join('')).join(''));
+const pic = (p, rd) => `<svg viewBox="0 0 45 45" aria-hidden="true"><use href="#${rd ? 'r' : ''}${p & 8 ? 'b' : 'w'}${' PNBRQK'[p & 7]}"/></svg>`;
 
 // ---- Kayıt ----
 let S = { lv: 1, col: 'w', opp: 'pc', coach: true, halt: true, threat: false, sound: true, done: {}, puz: {}, open: {}, ptype: 'm1', wins: {}, game: null,
@@ -668,7 +680,7 @@ function paint() {
     if (B.rings && B.rings[s]) c += ' ' + B.rings[s];
     if (x && B.up && B.up.includes(x & 8)) c += ' up';
     e.className = c; e.tabIndex = i === focusI ? 0 : -1;
-    const h = (x ? pic(x) : '') + (st ? '<svg class="star" viewBox="0 0 24 24"><use href="#star"/></svg>' : '') + (i % 8 ? '' : `<b class="r">${(s >> 4) + 1}</b>`) + (i > 55 ? `<b class="f">${'abcdefgh'[s & 7]}</b>` : '');
+    const h = (x ? pic(x, B.round) : '') + (st ? '<svg class="star" viewBox="0 0 24 24"><use href="#star"/></svg>' : '') + (i % 8 ? '' : `<b class="r">${(s >> 4) + 1}</b>`) + (i > 55 ? `<b class="f">${'abcdefgh'[s & 7]}</b>` : '');
     if (e._h !== h) e.innerHTML = e._h = h;
     e.setAttribute('aria-label', sqName(s) + (x ? `, ${x & 8 ? 'siyah' : 'beyaz'} ${ADI[x & 7]}` : ', boş') + (st ? ', yıldız' : ''));
   });
@@ -689,7 +701,7 @@ function go(a, b, slideIt = true) {
   const fin = m => { B.dragged = !slideIt; B.onMove(uci(m)); };
   if (L.length === 1) return fin(L[0]);
   const d = document.createElement('div'); d.id = 'promo'; if (B.up && B.up.includes(B.pos.turn)) d.className = 'up'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Terfi taşını seç');
-  d.innerHTML = [5, 4, 3, 2].map(k => `<button type="button" data-k="${k}" aria-label="${ADI[k]}">${pic(k | B.pos.turn)}</button>`).join('');
+  d.innerHTML = [5, 4, 3, 2].map(k => `<button type="button" data-k="${k}" aria-label="${ADI[k]}">${pic(k | B.pos.turn, B.round)}</button>`).join('');
   d.onclick = e => { const k = e.target.closest('button'); d.remove(); k ? fin(L.find(m => promo(m) === +k.dataset.k)) : paint(); e.stopPropagation(); };
   d.onkeydown = e => { if (e.key === 'Escape') { d.remove(); paint(); } }; bd.append(d); d.querySelector('button').focus();
 }
@@ -827,7 +839,7 @@ function answer(s) {
 }
 const ENDT = { pat: 'Pat: sıradaki tarafın hamlesi yok. Berabere.', yetersiz: 'Mat edecek taş kalmadı. Berabere.', elli: 'Elli hamledir alış ya da piyon sürüşü yok. Berabere.', tekrar: 'Aynı konum üç kez tekrarlandı. Berabere.', terk: 'Oyunu bıraktın. Hatalarına bakıp yeniden dene.' };
 // İki kişilik oyunda oturuş: face = üstteki renk karşıya bakar, turn = bütün taşlar sırası gelene döner, side = hepsi aynı yöne
-const SEAT = [['face', 'Karşılıklı', 'Herkesin taşı kendine bakar'], ['turn', 'Sıraya göre', 'Bütün taşlar oynayana döner'], ['side', 'Yan yana', 'Taşlar hep aynı yöne bakar']];
+const SEAT = [['face', 'Karşılıklı', 'Herkesin taşı kendine bakar'], ['turn', 'Sıraya göre', 'Bütün taşlar oynayana döner'], ['side', 'Yan yana', 'Taşlar hep aynı yöne bakar'], ['round', 'Yuvarlak taşlar', 'İki yandan da aynı görünür']];
 function drawPlay() {
   const g = G(), n = at ?? g.mv.length, live = n === g.mv.length, p = posAt(g, n), flip = (g.me === 'b' && !g.two) !== flipped, me = !g.end && live && myTurn(p) && !g.wait;
   const last = n ? [sqOf(g.mv[n - 1]), sqOf(g.mv[n - 1].slice(2))] : null, ev = g.ev[n] || g.ev[n - 1], rings = {}, arrows = [];
@@ -837,9 +849,9 @@ function drawPlay() {
   if (!live && ex && ex.bad) arrows.push([sqOf(ex.best), sqOf(ex.best.slice(2)), '#1b7f3b']);
   if (hint && me && g.ev[n]?.m) { const m = g.ev[n].m; rings[sqOf(m)] = 'good'; if (hint > 1) arrows.push([sqOf(m), sqOf(m.slice(2))]); }
   if (g.wait && live && ex && g.ev[n]?.m) { const m = g.ev[n].m; arrows.push([sqOf(m), sqOf(m.slice(2)), '#cf3520']); }
-  const far = flip ? 0 : 8, up = !g.two || S.seat === 'side' ? null : S.seat === 'face' ? [far] : p.turn === far && !g.end ? [0, 8] : [];
+  const far = flip ? 0 : 8, up = !g.two || S.seat === 'side' ? null : S.seat === 'face' ? [far] : S.seat === 'round' ? [] : p.turn === far && !g.end ? [0, 8] : [];
   const quiz = me && asks(g, p, n), fb = me && g.fb && g.fb.n === n ? g.fb : null; if (fb) fb.T.forEach(q => rings[q] = 'bad');
-  show({ pos: p, flip, last, can: me && !quiz, rings, arrows, onMove: put, up, onTap: quiz ? answer : null, anim: !B.dragged });
+  show({ pos: p, flip, last, can: me && !quiz, rings, arrows, onMove: put, up, round: g.two && S.seat === 'round', onTap: quiz ? answer : null, anim: !B.dragged });
   // üst şerit
   const cnt = x => { let c = 0; for (const y of p.b) if (y === x) c++; return c; }; let mat = 0; for (let k = 1; k < 6; k++) mat += [0, 1, 3, 3, 5, 9][k] * (cnt(k) - cnt(k | 8));
   const nm = [...g.mv].length && g.start === Chess.START ? OPN.find(([o]) => (g.mv.join(' ') + ' ').startsWith(o + ' ')) : 0;
@@ -863,6 +875,8 @@ function drawPlay() {
   else if (busy) { h = 'Rakip düşünüyor'; x = g.mv.length ? '' : 'İlk hamle beyazın.'; }
   else { h = g.mv.length ? 'Sıra sende' : g.drill ? 'Bu konumu kazan' : 'İlk hamle senin'; x = g.dx || (g.mv.length ? 'Oynamadan önce bak: rakip ne tehdit ediyor? Hangi taşın korunmuyor?' : 'Merkeze bir piyon sür, atlarını ve fillerini çıkar, sonra rok yap.'); }
   $('#far').hidden = !up; // karşıdaki oyuncuya dönük bilgi
+  const names = [['P', 'piyon'], ['N', 'at'], ['B', 'fil'], ['R', 'kale'], ['Q', 'vezir'], ['K', 'şah']];
+  const key = g.two && S.seat === 'round' ? `<div class="key">${names.map(([k, t]) => `<span><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#rw${k}"/></svg>${t}</span>`).join('')}</div>` : '';
   if (up) $('#far').innerHTML = g.end && live ? `<b>${h}</b>` : p.turn === far ? `<b>Sıra sende</b>${p.inCheck() ? 'Şahın tehdit altında.' : ''}` : ex && turnAt(g, xi) === far ? `<b>${h}</b>${x}` : '<b>Rakibin oynuyor</b>';
   const mk = i => { const j = S.coach || g.end ? judge(g, i) : null; return j && GR[j.g][1] ? `<em>${GR[j.g][1]}</em>` : ''; };
   let mv = ''; const q = new Pos(g.start); g.mv.forEach((u, i) => { const m = q.find(u); if (!i && q.turn) mv += `<span class="muted">1.</span><span></span>`; if (!q.turn) mv += `<span class="muted">${q.full}.</span>`; mv += `<button type="button" data-ply="${i + 1}" class="${i + 1 === n ? 'cur' : ''}">${tsan(q, m)}${mk(i)}</button>`; q.make(m); });
@@ -873,7 +887,7 @@ function drawPlay() {
   }
   $('#panel').innerHTML = setup ? form() : `${quiz ? '<div class="ask"><h3>Önce düşün</h3><p>Rakip hangi taşını tehdit ediyor? Tahtada o taşa dokun.</p><div class="row"><button class="btn main" data-a="nothreat">Tehdit yok</button></div></div>' : fb ? `<div class="ask"><h3>${fb.ok ? 'İyi gördün' : 'Dikkat'}</h3><p>${fb.x}</p></div>` : ''}<div id="coach" class="${oops ? 'oops' : ''}"><h3>${h}</h3><p>${x}</p>${bt ? `<div class="row">${bt}</div>` : ''}</div>${rep}
    <div>${mv ? `<div id="moves">${mv}</div>` : '<p class="muted">Hamleler burada listelenecek. Harfler: Ş şah, V vezir, K kale, F fil, A at.</p>'}</div>
-   <div class="row">${g.mv.length ? '<button class="btn" data-a="copy">PGN kopyala</button>' : ''}${g.end || !g.mv.length || g.two ? '' : '<button class="btn" data-a="quit">Oyunu bırak</button>'}</div>${opts()}`;
+   <div class="row">${g.mv.length ? '<button class="btn" data-a="copy">PGN kopyala</button>' : ''}${g.end || !g.mv.length || g.two ? '' : '<button class="btn" data-a="quit">Oyunu bırak</button>'}</div>${key}${opts()}`;
   const cur = $('#moves .cur'); if (cur) $('#moves').scrollTop = cur.offsetTop - $('#moves').offsetTop - 80;
   if ($('#graph')) { const N = g.mv.length, y = i => (50 - 50 * chance((g.ev[i] || g.ev[i - 1] || { s: 0 }).s)); let d = 'M0 100'; for (let i = 0; i <= N; i++) d += `L${i / N * 100} ${y(i).toFixed(1)}`; const v = $('#graph'); v.setAttribute('viewBox', '0 0 100 100'); v.innerHTML = `<path fill="#fff" d="${d}L100 100z"/><path d="M0 50H100M${n / N * 100} 0V100" stroke="#cf3520" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`; v.onclick = e => { const r = v.getBoundingClientRect(); at = Math.round((e.clientX - r.left) / r.width * N); if (at === N) at = null; draw(); }; }
 }
